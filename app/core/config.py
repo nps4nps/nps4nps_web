@@ -59,7 +59,7 @@ class Settings(BaseSettings):
     @property
     def nanopublication_endpoint(self) -> str:
         """URL to send SPARQL query to"""
-        return "https://query.knowledgepixels.com/repo/full"
+        return "https://query.nanopub.univie.ac.at/repo/full"
 
     @property
     def request_timeout(self) -> int:
