@@ -26,10 +26,18 @@
                 <h3>Your sampling map</h3>
                 <p>Explore the results of your sampling query.</p>
             </div>
-            <a href="/sampling/{{ job_id }}/download"
-               class="btn btn-outline-primary">
-                <i class="bi bi-download me-2"></i>Download CSV
-            </a>
+
+            <div class="map-actions">
+                <a href="{{ url_for('get_map_sample') }}"
+                   class="btn btn-primary">
+                    <i class="bi bi-arrow-clockwise me-2"></i>Refresh map
+                </a>
+
+                <a href="/sampling/{{ job_id }}/download"
+                   class="btn btn-outline-primary">
+                    <i class="bi bi-download me-2"></i>Download CSV
+                </a>
+            </div>
         </div>
 
         <div class="sampling-map-container">
