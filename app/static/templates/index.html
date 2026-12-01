@@ -53,7 +53,7 @@
         <p class="section-intro mb-0">
           Natural product research, the investigation of specialized metabolites, suffers from a <b>lack of
           well-annotated, computer-readable data</b>. Research insights are routinely published in narrative, machine-incompatible formats,
-          hampering bioinformatics applications and hindering discovery. Additionally, the heterogeneous, disparate nature of
+          hampering bioinformatics applications and discovery. Additionally, the heterogeneous, disparate nature of
           natural product research data hinders large-scale data analysis and artificial intelligence applications.
         </p>
       </div>
@@ -115,11 +115,18 @@
           <a rel="nanopub-link" class="text-body-link" href="https://nanopub.net/" target="_blank">Nanopublications</a>
           are small, self-contained knowledge graphs of
           an <b>assertion</b>, its <b>provenance</b>, and <b>publication context</b>.
-          In addition, nanopublications are signed cryptographically guaranteeing immutability and
+          In addition, nanopublications are signed cryptographically, guaranteeing immutability, and
           receive a permanent digital object identifier
           (similar to a <a rel="doi-link" class="text-body-link" href="https://www.doi.org/" target="_blank">DOI</a>).
-          Nanopublications can never be deleted, only retracted, and allow to publish research data at any time in
+          Nanopublications can never be deleted, only retracted, and allow to publish research data in
           a fine-grained, attributed fashion.
+        </p>
+        <p class="section-intro mt-3">
+          Nanopublications are openly licensed, free to create and access, and
+          live in a federated knowledge graph, with a
+          <a rel="monitor-link" class="text-body-link" href="https://monitor.nanopub.univie.ac.at/" target="_blank">server network</a>
+          adding redundancy and guaranteeing access.
+          A trust network-based approach (users approving users) secures the nanopublication network from malicious activities.
         </p>
         <p class="section-intro mt-3">
           Nanopublications are already used by related fields to register
@@ -167,18 +174,19 @@
       <div class="col-lg-6">
         <p class="section-intro mb-0">
         The NPs4NPs project aims to establish nanopublications for communication of (early) research results,
-        focusing on <b>metadata</b> or <b>negative</b> results that would otherwise
+        with an emphasis on <b>metadata</b> or <b>negative</b> results that would otherwise
         not be publishable in a conventional article format. Nanopublications are <b>not</b> intended to replace scientific articles -
-        rather, they are a <b>complementary</b> publication format that could eventually replace the <b>Supplementary Information</b> section of articles.
+        rather, they are a <b>complementary</b> publication format that could eventually replace the <b>Supplementary Information</b>
+        section of articles. Nanopublications are like <b>preprints</b>, but for <b>data</b>.
         </p>
       </div>
       <div class="col-lg-6">
         <p class="section-intro mb-0">
-          Our current <b>use cases</b> focus on representing the natural product (drug) discovery workflow,
+          Our <b>current use cases</b> focus on representing the natural product (drug) discovery workflow,
           starting from sample collection to the description of microbial isolates and de-replication of known natural products.
-          <b>Not all</b> results should be published as nanopublications right away
+          <b>However, not all</b> results should be published as nanopublications right away
           - this would compromise publishability of research data and/or intellectual property -
-          but they <b>can</b> be described as nanopublications once the paper or patent has been accepted (similar to a preprint).
+          but they <b>can</b> be described as nanopublications once the paper or patent has been accepted.
         </p>
       </div>
     </div>
@@ -192,7 +200,7 @@
             <h3>Sampling activities map<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></h3>
           </a>
           <p class="mb-2">
-            An interactive map populated from all nanopublications describing some kind of
+            An interactive map directly populated from all nanopublications describing some kind of
             <a class="text-body-link" href="https://w3id.org/np/RAgCh57tYtg-fTQeVwGwRGETodFYIjaY9KuXGRcSM1NPw/templateKind" target="_blank">sampling activity</a>.
           </p>
           <a href="{{ url_for('get_default_map_sample') }}">
@@ -208,7 +216,7 @@
         <div class="usecase-card">
           <h3>More applications to come</h3>
           <p class="mb-2">
-            New applications and visual tools for explorin nanopublications  will be added here as they become available.
+            New applications and visual tools for exploring nanopublications will be added here as they become available.
           </p>
           <div class="application-visual">
             <div class="application-placeholder-icon">
