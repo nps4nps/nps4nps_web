@@ -305,4 +305,64 @@
     </div>
 </section>
 
+<!-- Getting started -->
+<section class="docs-getting-started" id="querying-data">
+    <div class="container">
+        <div class="docs-section-heading">
+            <span class="section-kicker">04 / QUERYING DATA</span>
+            <h2>How to retrieve your submitted data.</h2>
+        </div>
+
+        <div class="row g-4 align-items-start">
+
+            <div class="col-lg-7">
+                <p>
+                    The information published as Nanopublications can be queried
+                    programmatically using
+                    <a href="https://query.knowledgepixels.com/tools/full/yasgui.html" class="text-body-link">SPARQL</a>.
+                    This allows you to retrieve
+                    specific information, combine data from different sources,
+                    and integrate results into your own workflows.
+                </p>
+                <p>
+                    However, writing and running SPARQL queries requires some
+                    technical knowledge and is not necessarily user-friendly.
+                    To make the data more accessible, we provide
+                    <a href="{{ url_for('index') }}#use-cases" class="text-body-link">visual applications</a>
+                    that let you explore selected information
+                    interactively, without having to write queries yourself.
+                    The SPARQL queries are always shown for scrutiny.
+                </p>
+            </div>
+            <div class="col-lg-5">
+                <h3>SPARQL endpoint</h3>
+                <p>
+                    If you are familiar with SPARQL, you can query the
+                    nanopublication data directly through our SPARQL endpoint.
+                    This is the most flexible way to retrieve data, but it
+                    requires knowledge of the query language and the underlying
+                    data structure.
+                </p>
+                <a
+                    class="btn btn-outline-primary"
+                    href="https://query.knowledgepixels.com/tools/full/yasgui.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    Open SPARQL endpoint
+                    <i class="bi bi-box-arrow-up-right ms-2"></i>
+                </a>
+            </div>
+
+
+
+
+
+
+        </div>
+    </div>
+</section>
+
+
+
 {% endblock %}

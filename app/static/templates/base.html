@@ -17,8 +17,7 @@
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
-
-  <header>
+  <header class="sticky-top">
     <nav class="navbar navbar-expand-lg navbar-light site-navbar" aria-label="Main navigation">
       <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('index') }}">
@@ -37,10 +36,9 @@
             <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}#about">About</a></li>
             <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}#nanopublications">Nanopublications</a></li>
             <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}#use-cases">Use cases</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('documentation') }}">Documentation</a></li>
             <li class="nav-item ms-lg-2">
-              <a class="btn btn-nav-cta" href="{{ url_for('pages') }}#get-started">
-                Explore the project <i class="bi bi-arrow-up-right ms-1" aria-hidden="true"></i>
+              <a class="btn btn-nav-cta" href="{{ url_for('documentation') }}">
+                Documentation <i class="bi bi-arrow-up-right ms-1" aria-hidden="true"></i>
               </a>
             </li>
           </ul>
@@ -66,7 +64,6 @@
           <h2 class="footer-heading">Explore</h2>
           <ul class="list-unstyled footer-links">
             <li><a href="{{ url_for('documentation') }}">Documentation</a></li>
-            <li><a href="{{ url_for('pages') }}">Case Studies</a></li>
           </ul>
         </div>
         <div class="col-6 col-lg-3">
