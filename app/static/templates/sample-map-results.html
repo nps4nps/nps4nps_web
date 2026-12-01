@@ -26,10 +26,18 @@
                 <h3>Your sampling map</h3>
                 <p>Explore the results of your sampling query.</p>
             </div>
-            <a href="/sampling/{{ job_id }}/download"
-               class="btn btn-outline-primary">
-                <i class="bi bi-download me-2"></i>Download CSV
-            </a>
+
+            <div class="map-actions">
+                <a href="{{ url_for('get_map_sample') }}"
+                   class="btn btn-primary">
+                    <i class="bi bi-arrow-clockwise me-2"></i>Refresh map
+                </a>
+
+                <a href="/sampling/{{ job_id }}/download"
+                   class="btn btn-outline-primary">
+                    <i class="bi bi-download me-2"></i>Download CSV
+                </a>
+            </div>
         </div>
 
         <div class="sampling-map-container">
@@ -78,7 +86,64 @@
 
         {% endif %}
 
+        <div class="accordion sparql-accordion mt-4" id="sparqlAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="sparqlHeading">
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#sparqlCollapse"
+                            aria-expanded="false"
+                            aria-controls="sparqlCollapse">
+                        <i class="bi bi-code-slash me-2"></i>
+                        Show SPARQL query
+                    </button>
+                </h2>
+
+                <div id="sparqlCollapse"
+                     class="accordion-collapse collapse"
+                     aria-labelledby="sparqlHeading"
+                     data-bs-parent="#sparqlAccordion">
+
+                    <div class="accordion-body">
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <small class="text-muted">SPARQL query</small>
+
+                            <button class="btn btn-sm btn-outline-secondary"
+                                    type="button"
+                                    onclick="copySparqlQuery()">
+                                <i class="bi bi-clipboard me-1"></i>
+                                Copy query
+                            </button>
+                        </div>
+
+                        <pre class="sparql-code"><code id="sparqlQuery">{{ query }}</code></pre>
+
+                        <div id="copyFeedback"
+                             class="small text-success mt-2"
+                             aria-live="polite"></div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 </section>
+
+<script>
+async function copySparqlQuery() {
+    const query = document.getElementById("sparqlQuery").textContent;
+    const feedback = document.getElementById("copyFeedback");
+
+    try {
+        await navigator.clipboard.writeText(query);
+        feedback.textContent = "Query copied to clipboard!";
+    } catch (error) {
+        feedback.textContent = "Could not copy automatically. Please select and copy the query.";
+    }
+}
+</script>
 
 {% endblock %}

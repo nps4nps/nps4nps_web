@@ -9,7 +9,7 @@
 <section class="docs-header">
     <div class="container">
         <span class="section-kicker">DOCUMENTATION</span>
-        <h1 class="docs-title mt-3">Getting started with <span>Nanopublications.</span></h1>
+        <h1 class="docs-title mt-3">Getting started with <span>nanopublications.</span></h1>
         <p class="docs-lead">
             Learn how to contribute structured knowledge about natural products.
             Find out how templates work, set up your account, and explore
@@ -49,7 +49,7 @@
                 <p>
                     Once submitted, the information is transformed into the
                     corresponding graph representation and stored as a
-                    nanopublication in the federated Nanopublications knowledge graph.
+                    nanopublication in a federated knowledge graph.
                     Its assertion captures the scientific
                     statement, while provenance and publication information
                     document its origin and authorship.
@@ -135,10 +135,10 @@
                     <h3>Have an ORCID account</h3>
 
                     <p>
-                        To create Nanopublications, you need an ORCID account.
+                        To create nanopublications, you need an ORCID account.
                         ORCID provides a persistent researcher identifier
                         that allows your contributions to be associated
-                        with your academic identity.
+                        with your academic identity. However, nanopublications won't be shown in your account.
                     </p>
 
                     <a href="https://orcid.org/register"
@@ -168,11 +168,6 @@
                         establishes your presence and provides the information required for
                         the approval process.
                     </p>
-
-                    <a href="#templates" class="docs-link">
-                        Explore the templates
-                        <i class="bi bi-arrow-right"></i>
-                    </a>
                 </article>
             </div>
 
@@ -188,7 +183,8 @@
                     <p>
                         To become an approved contributor, your introductory
                         nanopublication needs to be reviewed and approved
-                        by an existing authorized user.
+                        by an existing approved user.
+                        This trust-based network prevents malicious activities.
                     </p>
 
                     <p>
@@ -220,6 +216,16 @@
                 information. Select the one that best matches the
                 knowledge you want to contribute.
             </p>
+            <p>
+                We are currently working on tutorials for the individual template types.
+                Once they are ready, we will link them on this page.
+            </p>
+            <p>
+                Do you encounter issues or want to get more information about the individual input fields?
+                Or do you have a lot of data that you do not want to enter by hand?
+                Feel free to
+                <a href="{{ url_for('contact') }}" class="text-body-link">get in touch</a>!
+            </p>
         </div>
 
         <div class="row g-4">
@@ -245,6 +251,12 @@
                         Open template
                         <i class="bi bi-arrow-up-right"></i>
                     </a>
+
+                    <a href="https://w3id.org/np/RA9i2LtGuj-4evevaUMpYtWwPzowQBLQfg_xytOD-fDY0"
+                       class="template-link">
+                        Show a filled-in example
+                        <i class="bi bi-arrow-up-right"></i>
+                    </a>
                 </article>
             </div>
 
@@ -267,6 +279,12 @@
                     <a href="https://w3id.org/np/RAgCh57tYtg-fTQeVwGwRGETodFYIjaY9KuXGRcSM1NPw/templateKind"
                        class="template-link">
                         Open template
+                        <i class="bi bi-arrow-up-right"></i>
+                    </a>
+
+                    <a href="https://w3id.org/np/RAUvf5SqV02WOpXfk8Q12HTUdTMD2AwFSGRfEuRZ__bd0"
+                       class="template-link">
+                        Show a filled-in example
                         <i class="bi bi-arrow-up-right"></i>
                     </a>
 
@@ -304,5 +322,65 @@
         </div>
     </div>
 </section>
+
+<!-- Querying data -->
+<section class="docs-getting-started" id="querying-data">
+    <div class="container">
+        <div class="docs-section-heading">
+            <span class="section-kicker">04 / QUERYING DATA</span>
+            <h2>Retrieve your data again.</h2>
+        </div>
+
+        <div class="row g-4 align-items-start">
+
+            <div class="col-lg-7">
+                <p>
+                    The information published as nanopublications can be queried
+                    programmatically using
+                    <a href="https://query.knowledgepixels.com/tools/full/yasgui.html" class="text-body-link">SPARQL</a>.
+                    This allows you to retrieve
+                    specific information, combine data from different sources,
+                    and integrate results into your own workflows.
+                </p>
+                <p>
+                    However, writing and running SPARQL queries requires some
+                    technical knowledge and is not necessarily user-friendly.
+                    To make the data more accessible, we provide
+                    <a href="{{ url_for('index') }}#use-cases" class="text-body-link">visual applications</a>
+                    that let you explore selected information
+                    interactively, without having to write queries yourself.
+                    The SPARQL queries are always shown for scrutiny.
+                </p>
+            </div>
+            <div class="col-lg-5">
+                <h3>SPARQL endpoint</h3>
+                <p>
+                    If you are familiar with SPARQL, you can query the
+                    nanopublication data directly through our SPARQL endpoint.
+                    This is the most flexible way to retrieve data, but it
+                    requires knowledge of the query language and the underlying
+                    data structure.
+                </p>
+                <a
+                    class="btn btn-outline-primary"
+                    href="https://query.knowledgepixels.com/tools/full/yasgui.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    Open SPARQL endpoint
+                    <i class="bi bi-box-arrow-up-right ms-2"></i>
+                </a>
+            </div>
+
+
+
+
+
+
+        </div>
+    </div>
+</section>
+
+
 
 {% endblock %}

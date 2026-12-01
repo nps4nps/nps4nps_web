@@ -17,7 +17,7 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from app.core.celery_app import celery
 from app.core.config import settings
 from app.core.templates import templates
-from app.schemas.sample_mapping import SampleMapping
+from app.schemas.sample_mapping import DefaultSampleMapping, SampleMapping
 from app.tasks.sampling import sample_mapping
 
 router = APIRouter(prefix="/sampling", tags=["views"])
@@ -42,6 +42,7 @@ async def get_default_map_sample(request: Request):
         {
             "request": request,
             "data": data["last_updated"],
+            "query": DefaultSampleMapping().query,
         },
     )
 
@@ -144,10 +145,7 @@ async def job_results(request: Request, job_id: str):
         )
     return templates.TemplateResponse(
         "sample-map-results.html",
-        {
-            "request": request,
-            "job_id": task.id,
-        },
+        {"request": request, "job_id": task.id, "query": task.result["query"]},
     )
 
 

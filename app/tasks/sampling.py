@@ -43,6 +43,7 @@ def sample_mapping(self, query: str) -> dict:
         return {
             "html": create_sampling_map(formatted_results),
             "csv": formatted_results.to_csv(index=False),
+            "query": query,
         }
     except Exception as e:
         logger.exception(
