@@ -5,6 +5,21 @@ class SampleMapping(BaseModel):
     """Parses input parameters and generates SPARQL query"""
 
     @property
+    def headers(self) -> list:
+        return [
+            "np",
+            "label",
+            "timepoint",
+            "coordinates",
+            "ecosystem",
+            "ecosystem_label",
+            "material",
+            "material_label",
+            "purpose",
+            "purpose_label",
+        ]
+
+    @property
     def query(self) -> str:
         return """
 prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
@@ -85,6 +100,21 @@ WHERE {
 
 class DefaultSampleMapping(BaseModel):
     """Parses input parameters and generates SPARQL query"""
+
+    @property
+    def headers(self) -> list:
+        return [
+            "np",
+            "label",
+            "timepoint",
+            "coordinates",
+            "ecosystem",
+            "ecosystem_label",
+            "material",
+            "material_label",
+            "purpose",
+            "purpose_label",
+        ]
 
     @property
     def query(self) -> str:

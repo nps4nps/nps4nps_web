@@ -1,15 +1,14 @@
 import json
 import logging
-from datetime import UTC, datetime, timezone
-
-import pandas as pd
+from datetime import UTC, datetime
 
 from app.core.celery_app import celery
 from app.core.config import settings
 from app.schemas.sample_mapping import DefaultSampleMapping
+from app.services.formatting_services import format_query_results
 from app.services.plotting_service import create_sampling_map
 from app.services.query_service import nanopub_query
-from app.services.sample_mapping import format_query_results, prepare_mapping
+from app.services.sample_mapping import prepare_mapping
 
 logger = logging.getLogger(__name__)
 
@@ -19,7 +18,7 @@ logger = logging.getLogger(__name__)
     max_retries=settings.max_retries,
     name="app.tasks.sampling.sample_mapping",
 )
-def sample_mapping(self, query: str) -> dict:
+def sample_mapping(self, query: str, headers: list) -> dict:
     """Generate the sample map, populated from nanopub data
 
     Returns:
@@ -32,7 +31,7 @@ def sample_mapping(self, query: str) -> dict:
     try:
         update("Querying the nanopublication network for samples")
         query_results = nanopub_query(query)
-        formatted_results, format_msg = format_query_results(query_results)
+        formatted_results, format_msg = format_query_results(query_results, headers)
         update(format_msg)
 
         update("Resolving URIs to labels, prepare mapping")
@@ -66,7 +65,9 @@ def rfrsh_dflt_sample_map():
     try:
         def_sample_map = DefaultSampleMapping()
         query_results = nanopub_query(def_sample_map.query)
-        formatted_results, format_msg = format_query_results(query_results)
+        formatted_results, format_msg = format_query_results(
+            query_results, def_sample_map.headers
+        )
         logger.info(format_msg)
         logger.info("Resolving URIs to labels, prepare mapping")
         formatted_results, format_msg = prepare_mapping(formatted_results)

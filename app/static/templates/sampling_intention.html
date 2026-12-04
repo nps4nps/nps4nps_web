@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Sampling announcements - NPs4NPs{% endblock %}
+{% block meta_description %}Announcements via intention to sample nanopublications{% endblock %}
+
+{% block content %}
+
+<section class="subpage-hero">
+    <div class="container">
+        <span class="eyebrow">News feed</span>
+        <h1>See publicly announced sampling campaigns</h1>
+        <p class="lead">
+            Displayed are publicly announced current and upcoming sampling campaigns.
+            Follow the links to get more information about the location and the targeted sample material.
+        </p>
+        <p>
+            This view is automatically updated every 30 minutes.
+            The displayed view needs to be manually refreshed
+            to show the latest data.
+        </p>
+        <small class="text-muted">
+            Last query: {{ updated }}
+        </small>
+    </div>
+</section>
+
+<section class="docs-section">
+    <div class="container">
+        <div class="row g-4">
+        {% for row in content %}
+            <div class="col-md-6 col-lg-3">
+                <article class="template-card h-100">
+                    <h5>
+                        Planned sampling of
+                        <a class="text-body-link" href="{{ content[row].materialID }}">{{ content[row].materialIDLabel }}</a>
+                    </h5>
+                    <p>
+                        <b>Duration</b> From {{ content[row].startTime }} to {{ content[row].endTime }}
+                        <br>
+                        <b>Location</b> <a class="text-body-link" href="{{ content[row].geoID_URL }}">{{ content[row].geoID_label }}</a>
+                        <br>
+                        <b>Biome/Einvironment</b> <a class="text-body-link" href="{{ content[row].ecoID }}">{{ content[row].ecoIDLabel }}</a>
+                        <br>
+                        <b>Purpose</b> <a class="text-body-link" href="{{ content[row].purpose }}">{{ content[row].purpose_label }}</a>
+                        <br>
+                        <b>Collector</b> <a class="text-body-link" href="{{ content[row].orcid_URL }}">{{ content[row].orcid }}</a>
+                    </p>
+
+                    <a href="{{ content[row].np }}"
+                       class="template-link">
+                        Show the nanopublication
+                        <i class="bi bi-arrow-up-right"></i>
+                    </a>
+
+                </article>
+            </div>
+            {% endfor %}
+
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

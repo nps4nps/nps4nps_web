@@ -9,6 +9,23 @@ from app.core.config import settings
 logger = logging.getLogger(__name__)
 
 
+def format_query_results(results: dict, columns: list) -> tuple[pd.DataFrame, str]:
+    """Formats the raw sample nanopub results into a df usable for plotting"""
+    rows = []
+
+    for result in results["results"]["bindings"]:
+        row = {}
+        for column in columns:
+            row[column] = result.get(column, {}).get("value")
+        rows.append(row)
+
+    df = pd.DataFrame(rows)
+    return (
+        df,
+        f"Query retrieved {len(df)} rows, {df['np'].nunique()} distinct nanopublications.",
+    )
+
+
 def parse_iso_coordinates(value: str) -> tuple:
     """Split '+lat+lng+alt' into three numbers. Returns None for missing parts.
 
@@ -58,3 +75,18 @@ def parse_label(value: str) -> str:
         raise ValueError("No label found")
 
     return str(value).split(" - ", 1)[0].strip()
+
+
+def parse_xsd_date(value: str) -> Any:
+    """'"2026-07-01"^^xsd:date' -> '2026-07-01'
+
+    Raises:
+        ValueError: Incorrectly formatted date or None
+    """
+    if pd.isna(value):
+        raise ValueError("No date found")
+
+    try:
+        return datetime.strptime(value, "%Y-%m-%d").date()
+    except ValueError as e:
+        raise ValueError(f"Incorrectly formatted date: {value}") from e

@@ -14,10 +14,12 @@ class Settings(BaseSettings):
 
     Attributes:
         secret: secret key to sign HMAC
+        geonames: username to query API
     """
 
     secret: str = "dev"
     static_dir: Path = Field(default_factory=lambda: Path("/app/app/static"))
+    geonames: str = "dev"
 
     @model_validator(mode="after")
     def check_secret(self):
@@ -54,7 +56,7 @@ class Settings(BaseSettings):
     @property
     def celery_tasks_import(self) -> list[str]:
         """Location to discover celery tasks"""
-        return ["app.tasks.add", "app.tasks.sampling"]
+        return ["app.tasks.intention_sample", "app.tasks.sampling"]
 
     @property
     def nanopublication_endpoint(self) -> str:
@@ -87,6 +89,16 @@ class Settings(BaseSettings):
     def dflt_sample_map_name(self) -> str:
         """Name of stored default sample map"""
         return "defaultSampleMap"
+
+    @property
+    def smpl_intntn_dir(self) -> pathlib.Path:
+        """Location of stored default sampling intention file"""
+        return Path("/data/smpl_intntn")
+
+    @property
+    def dflt_smpl_intntn_file(self) -> str:
+        """Name of stored default sampling intention file"""
+        return "defaultSamplingIntention"
 
 
 settings = Settings()

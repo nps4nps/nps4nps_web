@@ -4,7 +4,7 @@ services:
     build: .
     command: celery -A app.core.celery_app.celery beat --loglevel=info
     volumes:
-      - map_data:/data/maps
+      - map_data:/data
     networks:
       - app_network
     depends_on:
@@ -22,7 +22,7 @@ services:
     networks:
       - app_network
     volumes:
-      - map_data:/data/maps
+      - map_data:/data
     develop:
       watch:
         - action: sync+restart
@@ -41,7 +41,7 @@ services:
     networks:
       - app_network
     volumes:
-      - map_data:/data/maps
+      - map_data:/data
     depends_on:
       - redis
     # Include development dependencies when working locally
@@ -72,7 +72,7 @@ services:
       - "6379:6379"
     volumes:
       - redis_data:/data
-      - map_data:/data/maps
+      - map_data:/data
     networks:
       - app_network
 
