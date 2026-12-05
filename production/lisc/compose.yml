@@ -4,7 +4,7 @@ services:
     command: celery -A app.core.celery_app.celery beat --loglevel=info
     restart: unless-stopped
     volumes:
-      - map_data:/data/maps
+      - map_data:/data
     networks:
       - app_network
     depends_on:
@@ -23,7 +23,7 @@ services:
     networks:
       - app_network
     volumes:
-      - map_data:/data/maps
+      - map_data:/data
 
   app:
     image: ghcr.io/nps4nps/nps4nps_web:latest
@@ -34,7 +34,7 @@ services:
     networks:
       - app_network
     volumes:
-      - map_data:/data/maps
+      - map_data:/data
     depends_on:
       - redis
 
@@ -45,7 +45,7 @@ services:
       - "6379:6379"
     volumes:
       - redis_data:/data
-      - map_data:/data/maps
+      - map_data:/data
     networks:
       - app_network
 
