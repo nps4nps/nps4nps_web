@@ -196,8 +196,26 @@
     <div class="row g-3 mt-4">
       <div class="col-sm-6 col-lg-3">
         <div class="usecase-card">
+          <a href="{{ url_for('get_default_intention_sample') }}">
+            <h3 class="text-body-link">Announced sampling campaigns<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></h3>
+          </a>
+          <p class="mb-2">
+            A newsfeed displaying current and future
+            <a class="text-body-link" href="https://w3id.org/np/RAX1sVMU6z8BS41dsoXFktK6K5Vw0QgZ4vmAEWANhFiqs/templateKind" target="_blank">sampling campaigns</a>.
+          </p>
+          <a href="{{ url_for('get_default_intention_sample') }}">
+            <div class="application-visual">
+              <div class="application-placeholder-icon">
+                <i class="bi bi-newspaper"></i>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="usecase-card">
           <a href="{{ url_for('get_default_map_sample') }}">
-            <h3>Sampling activities map<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></h3>
+            <h3 class="text-body-link">Sample map<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></h3>
           </a>
           <p class="mb-2">
             An interactive map directly populated from all nanopublications describing some kind of

@@ -551,7 +551,7 @@ standard = [
 
 [[package]]
 name = "fastapi-cloud-cli"
-version = "0.28.1"
+version = "0.29.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "agent-detector" },
@@ -565,9 +565,9 @@ dependencies = [
     { name = "typer" },
     { name = "uvicorn", extra = ["standard"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e7/18/11358885bc3bf115e6fe6895212295d730a55da9b8aa89d8ffda17caeb58/fastapi_cloud_cli-0.28.1.tar.gz", hash = "sha256:c25b20b09b90a9f00afa46614c87d155efc69b89bb6ca500070d347e8350056a", size = 129967, upload-time = "2026-11-26T13:10:36.339Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/45/60/63e3f051d805ed9978dfb043ec8453303cfc23b8d3a0ac29b46679e3d3ec/fastapi_cloud_cli-0.29.0.tar.gz", hash = "sha256:d6e0318a1bbc80b414687dc930e7740b180341e89e108aa9a52b7cddddb92f64", size = 131027, upload-time = "2026-12-04T21:29:10.619Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/24/05/2350d24bd786a5d9aa3a7811ad572d885a0682111cb28cd2b592d4a01f30/fastapi_cloud_cli-0.28.1-py3-none-any.whl", hash = "sha256:758a5e8e6599afaac12631235d7aa1f5ed709e0fc35c7bab9fb94d8d3ae400a7", size = 109871, upload-time = "2026-11-26T13:10:35.4Z" },
+    { url = "https://files.pythonhosted.org/packages/a4/8e/d36db327857a86057e6d08455a06f1eafbaa177fb0460a835aa74d48975e/fastapi_cloud_cli-0.29.0-py3-none-any.whl", hash = "sha256:69c90f8d88d2f245bacec14059276ee9813229f39a3538da347e47a0a78cfa74", size = 110325, upload-time = "2026-12-04T21:29:09.653Z" },
 ]
 
 [[package]]
@@ -1015,10 +1015,12 @@ dependencies = [
     { name = "celery", extra = ["redis"] },
     { name = "fastapi", extra = ["standard"] },
     { name = "folium" },
+    { name = "httpx" },
     { name = "itsdangerous" },
     { name = "pandas" },
     { name = "pydantic-settings" },
     { name = "pygithub" },
+    { name = "redis" },
     { name = "requests" },
     { name = "sparqlwrapper" },
     { name = "tzdata" },
@@ -1038,12 +1040,14 @@ requires-dist = [
     { name = "celery", extras = ["redis"], specifier = ">=5.6.3" },
     { name = "fastapi", extras = ["standard"], specifier = "~=0.128.0" },
     { name = "folium", specifier = ">=1.0.0" },
+    { name = "httpx", specifier = ">=0.29.0" },
     { name = "itsdangerous", specifier = ">=2.2.0" },
     { name = "pandas", specifier = ">=3.1.1" },
     { name = "prek", marker = "extra == 'dev'", specifier = ">=0.5.5" },
     { name = "pydantic-settings", specifier = "~=2.12" },
     { name = "pygithub", specifier = ">=2.8.1" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.0.3" },
+    { name = "redis", specifier = ">=8.2.0" },
     { name = "requests", specifier = ">=2.34.2" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.15.13" },
     { name = "sparqlwrapper", specifier = ">=2.0.0" },
@@ -1406,18 +1410,18 @@ wheels = [
 
 [[package]]
 name = "pygithub"
-version = "2.10.0"
+version = "2.11.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyjwt", extra = ["crypto"] },
     { name = "pynacl" },
     { name = "requests" },
-    { name = "typing-extensions" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e1/9b/195603d5371861005a3467c5e4afd02fd0698795a2aa36dc41498b9d879d/pygithub-2.10.0.tar.gz", hash = "sha256:90ff24ef1cd1bd57124c2a3869cafee9d7b066909129ecdaba2c2d1903bc118d", size = 2750952, upload-time = "2026-08-20T10:05:08.327Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0c/05/8a1fdca6d82153ef578f615248d31fb0d723af9a1a35c0ec9c5a93e26a8d/pygithub-2.11.0.tar.gz", hash = "sha256:84b8c0d7adcf3097d314f6bd1859621c24f1950199574840705fdb957ad9ca10", size = 2819428, upload-time = "2026-12-04T17:51:27.448Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/91/71/f314841697a1d52af3e1ea7c5e1c3f09685b64ae4c58ff16b605a866255d/pygithub-2.10.0-py3-none-any.whl", hash = "sha256:192ada2a76e4afc7d6b37e500c9bfeba1731e6506697445a5ba1c4af8bf0b924", size = 455554, upload-time = "2026-08-20T10:05:06.991Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/ce/6b9b9ccd7ddb0a8c541118296a8a433ac7a400ddbfaebbf6cbc89704e301/pygithub-2.11.0-py3-none-any.whl", hash = "sha256:0e6889aacd0eafc1dae4bf704bd6fa00710ff3070bf554ba69b6c4ff2c964a89", size = 473463, upload-time = "2026-12-04T17:51:25.702Z" },
 ]
 
 [[package]]

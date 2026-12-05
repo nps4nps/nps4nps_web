@@ -47,7 +47,7 @@ async def get_default_map_sample(request: Request):
     )
 
 
-@router.get("/default/document")
+@router.get("/default/document", include_in_schema=False, response_class=HTMLResponse)
 async def default_sampling_document():
     """Retrieve the actual data to load into iFrame"""
     dlft_map = settings.map_dir / f"{settings.dflt_sample_map_name}.html"
@@ -66,7 +66,7 @@ async def default_sampling_document():
     )
 
 
-@router.get("/default/download")
+@router.get("/default/download", include_in_schema=False, response_class=HTMLResponse)
 async def default_sampling_download():
     csv_file = settings.map_dir / f"{settings.dflt_sample_map_name}.csv"
 
@@ -91,7 +91,7 @@ async def get_map_sample(request: Request):
 async def submit_map_sample(p: Annotated[SampleMapping, Form()]):
     """Redirect to waiting page"""
     # TODO(MMZ 26.11. allow modification of query)
-    task = sample_mapping.delay(p.query)
+    task = sample_mapping.delay(p.query, p.headers)
     return RedirectResponse(
         url=f"{router.prefix}/{task.id}/waiting",
         status_code=303,
@@ -133,7 +133,7 @@ async def job_websocket(websocket: WebSocket, job_id: str):
         pass
 
 
-@router.get("/{job_id}/results")
+@router.get("/{job_id}/results", include_in_schema=False, response_class=HTMLResponse)
 async def job_results(request: Request, job_id: str):
     """Serve the sampling map if job is ready"""
     task = AsyncResult(job_id, app=celery)
@@ -149,7 +149,7 @@ async def job_results(request: Request, job_id: str):
     )
 
 
-@router.get("/{job_id}/document")
+@router.get("/{job_id}/document", include_in_schema=False, response_class=HTMLResponse)
 async def sampling_document(job_id: str):
     """Retrieve the actual data to load into iFrame"""
     task = AsyncResult(job_id, app=celery)
@@ -160,7 +160,7 @@ async def sampling_document(job_id: str):
     return HTMLResponse(content=task.result["html"])
 
 
-@router.get("/{job_id}/download")
+@router.get("/{job_id}/download", include_in_schema=False, response_class=HTMLResponse)
 async def sampling_download(job_id: str):
     task_result = AsyncResult(job_id, app=celery)
 

@@ -3,8 +3,10 @@ import pytest
 
 from app.services.formatting_services import (
     parse_date,
+    parse_geoname,
     parse_iso_coordinates,
     parse_label,
+    parse_xsd_date,
 )
 
 
@@ -46,3 +48,17 @@ def test_parse_label_success():
 def test_parse_label_none_fail():
     with pytest.raises(ValueError):
         parse_label(None)
+
+
+def test_parse_xsd_date_valid():
+    assert str(parse_xsd_date("2026-07-01")) == "2026-07-01"
+
+
+def test_parse_xsd_date_invalid_str():
+    with pytest.raises(ValueError):
+        str(parse_xsd_date('"adfasfda'))
+
+
+def test_parse_xsd_date_invalid_none():
+    with pytest.raises(ValueError):
+        str(parse_xsd_date(None))

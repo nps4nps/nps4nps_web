@@ -30,6 +30,8 @@ dependencies = [
     "requests>=2.34.2",
     "folium>=1.0.0",
     "branca>=0.8.2",
+    "redis>=8.2.0",
+    "httpx>=0.29.0",
 ]
 
 [project.urls]

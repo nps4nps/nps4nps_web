@@ -32,4 +32,15 @@ celery.conf.update(
     },
 )
 
+celery.conf.update(
+    task_track_started=True,
+    result_expires=60 * 60 * 24 * 7,
+    beat_schedule={
+        f"rfrsh-smplng-intntn-{settings.time_update_defaults}-sec": {
+            "task": "app.tasks.intention_sample.rfrsh_smpl_intntns",
+            "schedule": settings.time_update_defaults,
+        },
+    },
+)
+
 import app.core.celery_signals

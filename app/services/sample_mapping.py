@@ -12,36 +12,6 @@ from app.services.formatting_services import (
 logger = logging.getLogger(__name__)
 
 
-def format_query_results(results: dict) -> tuple[pd.DataFrame, str]:
-    """Formats the raw sample nanopub results into a df usable for plotting"""
-    columns = [
-        "np",
-        "label",
-        "timepoint",
-        "coordinates",
-        "ecosystem",
-        "ecosystem_label",
-        "material",
-        "material_label",
-        "purpose",
-        "purpose_label",
-    ]
-
-    rows = []
-
-    for result in results["results"]["bindings"]:
-        row = {}
-        for column in columns:
-            row[column] = result.get(column, {}).get("value")
-        rows.append(row)
-
-    df = pd.DataFrame(rows)
-    return (
-        df,
-        f"Query retrieved {len(df)} rows, {df['np'].nunique()} distinct nanopublications.",
-    )
-
-
 def prepare_mapping(df: pd.DataFrame) -> tuple[pd.DataFrame, str]:
     """Format raw SPARQL result into data appropriate for mapping"""
 

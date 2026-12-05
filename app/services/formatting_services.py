@@ -3,10 +3,28 @@ from datetime import datetime
 from typing import Any
 
 import pandas as pd
+import requests
 
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
+
+
+def format_query_results(results: dict, columns: list) -> tuple[pd.DataFrame, str]:
+    """Formats the raw sample nanopub results into a df usable for plotting"""
+    rows = []
+
+    for result in results["results"]["bindings"]:
+        row = {}
+        for column in columns:
+            row[column] = result.get(column, {}).get("value")
+        rows.append(row)
+
+    df = pd.DataFrame(rows)
+    return (
+        df,
+        f"Query retrieved {len(df)} rows, {df['np'].nunique()} distinct nanopublications.",
+    )
 
 
 def parse_iso_coordinates(value: str) -> tuple:
@@ -58,3 +76,41 @@ def parse_label(value: str) -> str:
         raise ValueError("No label found")
 
     return str(value).split(" - ", 1)[0].strip()
+
+
+def parse_xsd_date(value: str) -> Any:
+    """'"2026-07-01"^^xsd:date' -> '2026-07-01'
+
+    Raises:
+        ValueError: Incorrectly formatted date or None
+    """
+    if pd.isna(value):
+        raise ValueError("No date found")
+
+    try:
+        return datetime.strptime(value, "%Y-%m-%d").date()
+    except ValueError as e:
+        raise ValueError(f"Incorrectly formatted date: {value}") from e
+
+
+def parse_geoname(geoname_id: str, user: str = settings.geonames_username) -> dict:
+    """Query the GeoNames API for a Geoname ID, return name, lat, lng"""
+    if not user:
+        raise ValueError("GeoNames username not set")
+
+    try:
+        logger.info(f"Calling GeoNames API for {geoname_id}")
+        rsps_meta = requests.get(
+            f"http://api.geonames.org/getJSON?geonameId={geoname_id}&username={user}",
+            timeout=settings.request_timeout,
+        )
+        rsps_meta.raise_for_status()
+        data = rsps_meta.json()
+        return {
+            "geoID": geoname_id,
+            "toponym": data.get("toponymName"),
+            "lat": data.get("lat"),
+            "lng": data.get("lng"),
+        }
+    except Exception as e:
+        raise ValueError(f"GeoNames API request failed: {e}") from e
