@@ -57,8 +57,6 @@ def prepare_mapping(df: pd.DataFrame) -> tuple[pd.DataFrame, str]:
 
         new_row = {
             "np": row["np"],
-            "purpose": row["purpose"],
-            "purpose_label": _run_label(row["purpose_label"]),
             "startTime": start_time,
             "endTime": end_time,
             "geoID_URL": row["geoID"],

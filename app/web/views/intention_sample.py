@@ -50,5 +50,5 @@ async def default_intention_sample_download():
     return FileResponse(
         path=dlft_csv,
         media_type="text/csv",
-        filename="default-map-data.csv",
+        filename="declared-sampling-campaigns.csv",
     )

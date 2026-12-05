@@ -10,8 +10,6 @@ class IntentionSample(BaseModel):
             "np",
             "label",
             "intention",
-            "purpose",
-            "purpose_label",
             "timenode",
             "startTime",
             "endTime",
@@ -41,8 +39,6 @@ SELECT DISTINCT
     ?np
     ?label
     ?intention
-    ?purpose
-    ?purpose_label
     ?timenode
     ?startTime
     ?endTime
@@ -83,12 +79,6 @@ WHERE {
 
         OPTIONAL {
             ?intention
-                <https://w3id.org/spaces/biodiversity/r/ontology/hasSamplingPurpose>
-                ?purpose .
-        }
-
-        OPTIONAL {
-            ?intention
                 <https://w3id.org/sciencelive/o/terms/coversTimePeriod>
                 ?timenode .
 
@@ -123,12 +113,6 @@ WHERE {
             OPTIONAL {
                 ?materialNode rdf:type ?materialID .
             }
-        }
-    }
-
-    OPTIONAL {
-        GRAPH ?pubinfo {
-            ?purpose nt:hasLabelFromApi ?purpose_label .
         }
     }
 
