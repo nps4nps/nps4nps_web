@@ -8,7 +8,7 @@
 <section class="subpage-hero">
     <div class="container">
         <span class="eyebrow">News feed</span>
-        <h1>See publicly announced sampling campaigns</h1>
+        <h1>Publicly announced sampling campaigns</h1>
         <p class="lead">
             Displayed are publicly announced current and upcoming sampling campaigns.
             Follow the links to get more information about the location and the targeted sample material.
@@ -17,6 +17,11 @@
             This view is automatically updated every 30 minutes.
             The displayed view needs to be manually refreshed
             to show the latest data.
+        </p>
+        <p>
+            Do you want to announce your own sampling campaign?
+            Please do so with the
+            <a class="text-body-link" href="https://w3id.org/np/RAX1sVMU6z8BS41dsoXFktK6K5Vw0QgZ4vmAEWANhFiqs/templateKind">dedicated template!</a>
         </p>
         <small class="text-muted">
             Last query: {{ updated }}
@@ -39,7 +44,7 @@
                         <br>
                         <b>Location</b> <a class="text-body-link" href="{{ content[row].geoID_URL }}">{{ content[row].geoID_label }}</a>
                         <br>
-                        <b>Biome/Einvironment</b> <a class="text-body-link" href="{{ content[row].ecoID }}">{{ content[row].ecoIDLabel }}</a>
+                        <b>Biome</b> <a class="text-body-link" href="{{ content[row].ecoID }}">{{ content[row].ecoIDLabel }}</a>
                         <br>
                         <b>Purpose</b> <a class="text-body-link" href="{{ content[row].purpose }}">{{ content[row].purpose_label }}</a>
                         <br>
@@ -48,7 +53,7 @@
 
                     <a href="{{ content[row].np }}"
                        class="template-link">
-                        Show the nanopublication
+                        View the nanopublication
                         <i class="bi bi-arrow-up-right"></i>
                     </a>
 

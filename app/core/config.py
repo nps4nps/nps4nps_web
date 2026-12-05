@@ -14,17 +14,25 @@ class Settings(BaseSettings):
 
     Attributes:
         secret: secret key to sign HMAC
-        geonames: username to query API
+        geonames_username: username to query API
     """
 
     secret: str = "dev"
     static_dir: Path = Field(default_factory=lambda: Path("/app/app/static"))
-    geonames: str = "dev"
+    geonames_username: str | None = None
 
     @model_validator(mode="after")
     def check_secret(self):
         if self.secret == "dev":
             logger.error("Error: Secret key not set - do not use in production!")
+        return self
+
+    @model_validator(mode="after")
+    def check_geonames(self):
+        if not self.geonames_username:
+            logger.error(
+                "Warning: GeoNames username not set - will not perform API lookup!"
+            )
         return self
 
     @property

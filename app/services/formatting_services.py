@@ -3,6 +3,7 @@ from datetime import datetime
 from typing import Any
 
 import pandas as pd
+import requests
 
 from app.core.config import settings
 
@@ -90,3 +91,26 @@ def parse_xsd_date(value: str) -> Any:
         return datetime.strptime(value, "%Y-%m-%d").date()
     except ValueError as e:
         raise ValueError(f"Incorrectly formatted date: {value}") from e
+
+
+def parse_geoname(geoname_id: str, user: str = settings.geonames_username) -> dict:
+    """Query the GeoNames API for a Geoname ID, return name, lat, lng"""
+    if not user:
+        raise ValueError("GeoNames username not set")
+
+    try:
+        logger.info(f"Calling GeoNames API for {geoname_id}")
+        rsps_meta = requests.get(
+            f"http://api.geonames.org/getJSON?geonameId={geoname_id}&username={user}",
+            timeout=settings.request_timeout,
+        )
+        rsps_meta.raise_for_status()
+        data = rsps_meta.json()
+        return {
+            "geoID": geoname_id,
+            "toponym": data.get("toponymName"),
+            "lat": data.get("lat"),
+            "lng": data.get("lng"),
+        }
+    except Exception as e:
+        raise ValueError(f"GeoNames API request failed: {e}") from e

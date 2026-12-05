@@ -64,9 +64,6 @@ def init_smpl_intntns():
     dflt_json = settings.smpl_intntn_dir / f"{settings.dflt_smpl_intntn_file}.json"
     dflt_csv = settings.smpl_intntn_dir / f"{settings.dflt_smpl_intntn_file}.csv"
 
-    logger.info(f"{dflt_json} is {dflt_json.exists()}")
-    logger.info(f"{dflt_csv} is {dflt_csv.exists()}")
-
     if dflt_json.exists() and dflt_csv.exists():
         logger.info("Sample intention files already exists. Skipping initialization.")
         return

@@ -3,6 +3,7 @@ import pytest
 
 from app.services.formatting_services import (
     parse_date,
+    parse_geoname,
     parse_iso_coordinates,
     parse_label,
     parse_xsd_date,
