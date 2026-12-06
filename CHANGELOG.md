@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.6] 06.12.2026
+
+### Added
+
+- Added dereplication template
+
+### Fixed
+
+- Fixed celery beat config (double config overwrote task)
+
 ## [0.0.5] 05.12.2026
 
 ### Added

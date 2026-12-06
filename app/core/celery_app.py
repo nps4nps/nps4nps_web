@@ -29,13 +29,6 @@ celery.conf.update(
             "task": "app.tasks.sampling.rfrsh_dflt_sample_map",
             "schedule": settings.time_update_defaults,
         },
-    },
-)
-
-celery.conf.update(
-    task_track_started=True,
-    result_expires=60 * 60 * 24 * 7,
-    beat_schedule={
         f"rfrsh-smplng-intntn-{settings.time_update_defaults}-sec": {
             "task": "app.tasks.intention_sample.rfrsh_smpl_intntns",
             "schedule": settings.time_update_defaults,
