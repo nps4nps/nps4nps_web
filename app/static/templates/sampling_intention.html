@@ -1,38 +1,28 @@
 {% extends "base.html" %}
 
-{% block title %}Sampling announcements - NPs4NPs{% endblock %}
+{% block title %}Sampling announcements — NPs4NPs{% endblock %}
 {% block meta_description %}Announcements via intention to sample nanopublications{% endblock %}
 
 {% block content %}
 
 <section class="subpage-hero">
     <div class="container">
-        <span class="eyebrow">News feed</span>
-        <h1>Publicly announced sampling campaigns</h1>
-        <p class="lead">
-            Displayed are publicly announced current and upcoming sampling campaigns.
-            Follow the links to get more information about the location and the targeted sample material.
+        <span class="eyebrow"><span class="eyebrow-dot"></span> NEWS FEED</span>
+        <h1 class="subpage-title mt-3">Declared sampling <span>campaigns</span></h1>
+        <p class="subpage-lead">
+            Sampling intentions published via Nanopublications, documenting planned time windows,
+            target ecosystems, sample materials, and linked collection nanopubs.
         </p>
-        <p>
-            This view is automatically updated every 30 minutes.
-            The displayed view needs to be manually refreshed
-            to show the latest data.
-        </p>
-        <p>
-            Do you want to announce your own sampling campaign?
-            Please do so with the
-            <a class="text-body-link" href="https://w3id.org/np/RAX1sVMU6z8BS41dsoXFktK6K5Vw0QgZ4vmAEWANhFiqs/templateKind">dedicated template!</a>
-        </p>
-
-        <small class="text-muted">
-                Last query: {{ updated }}
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3">
+            <small class="text-muted">
+                Last sync: {{ updated }} &middot; {{ intentions|length }} campaign(s)
             </small>
-
-        <div class="row justify-content-end">
-            <div class="col-2">
-                <a href="/intentionSample/default/download"
-                   class="btn btn-outline-primary">
-                    <i class="bi bi-download me-2"></i>Download CSV
+            <div class="d-flex gap-2">
+                <a href="/intentionSample/default/download" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-download me-1"></i>Download CSV
+                </a>
+                <a href="https://w3id.org/np/RAX1sVMU6z8BS41dsoXFktK6K5Vw0QgZ4vmAEWANhFiqs/templateKind" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                    <i class="bi bi-plus-circle me-1"></i>Announce campaign
                 </a>
             </div>
         </div>
@@ -41,34 +31,86 @@
 
 <section class="docs-section">
     <div class="container">
+        {% if intentions %}
         <div class="row g-4">
-        {% for row in content %}
-            <div class="col-md-6 col-lg-3">
+            {% for row in intentions %}
+            <div class="col-md-6 col-lg-4">
                 <article class="template-card h-100">
-                    <h5>
-                        Planned sampling of
-                        <a class="text-body-link" href="{{ content[row].materialID }}">{{ content[row].materialIDLabel }}</a>
-                    </h5>
-                    <p>
-                        <b>Duration</b> From {{ content[row].startTime }} to {{ content[row].endTime }}
-                        <br>
-                        <b>Location</b> <a class="text-body-link" href="{{ content[row].geoID_URL }}">{{ content[row].geoID_label }}</a>
-                        <br>
-                        <b>Biome</b> <a class="text-body-link" href="{{ content[row].ecoID }}">{{ content[row].ecoIDLabel }}</a>
-                        <br>
-                        <b>Collector</b> <a class="text-body-link" href="{{ content[row].orcid_URL }}">{{ content[row].orcid }}</a>
-                    </p>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge rounded-pill {% if row.status == 'upcoming' %}text-bg-primary{% elif row.status == 'active' %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+                            {{ row.status|capitalize }}
+                        </span>
+                        {% if row.linked_sample_count %}
+                        <span class="badge rounded-pill text-bg-light border">
+                            {{ row.linked_sample_count }} linked sample(s)
+                        </span>
+                        {% endif %}
+                    </div>
 
-                    <a href="{{ content[row].np }}"
-                       class="template-link">
-                        View the nanopublication
-                        <i class="bi bi-arrow-up-right"></i>
-                    </a>
+                    <h3 class="h6 fw-bold mb-2">{{ row.label or "Sampling intention" }}</h3>
 
+                    {% if row.comment %}
+                    <p class="small text-muted mb-3">{{ row.comment }}</p>
+                    {% endif %}
+
+                    <dl class="small mb-3">
+                        <dt class="text-muted">Time window</dt>
+                        <dd>{{ row.start_date or "—" }} to {{ row.end_date or "—" }}</dd>
+
+                        {% if row.ecosystem_label %}
+                        <dt class="text-muted">Ecosystem</dt>
+                        <dd>
+                            {% if row.ecosystem_uri %}
+                            <a href="{{ row.ecosystem_uri }}" target="_blank" rel="noopener">{{ row.ecosystem_label }}</a>
+                            {% else %}
+                            {{ row.ecosystem_label }}
+                            {% endif %}
+                        </dd>
+                        {% endif %}
+
+                        {% if row.materials %}
+                        <dt class="text-muted">Target material(s)</dt>
+                        <dd>
+                            {% for m in row.materials %}
+                            <a href="{{ m.uri }}" target="_blank" rel="noopener" class="badge text-bg-light border text-decoration-none me-1">{{ m.label or m.uri }}</a>
+                            {% endfor %}
+                        </dd>
+                        {% endif %}
+
+                        {% if row.geo_url %}
+                        <dt class="text-muted">Location (GeoNames)</dt>
+                        <dd><a href="{{ row.geo_url }}" target="_blank" rel="noopener">GeoNames {{ row.geo_id or row.geo_url }}</a></dd>
+                        {% endif %}
+
+                        <dt class="text-muted">Collector</dt>
+                        <dd>
+                            {% if row.creator_orcid_uri %}
+                            <a href="{{ row.creator_orcid_uri }}" target="_blank" rel="noopener">
+                                {{ row.creator_name or row.creator_orcid }}
+                            </a>
+                            {% else %}
+                            Unknown
+                            {% endif %}
+                        </dd>
+                    </dl>
+
+                    <div class="mt-auto">
+                        <a href="{{ row.nanopub_uri }}" target="_blank" rel="noopener" class="template-link">
+                            View nanopublication <i class="bi bi-arrow-up-right"></i>
+                        </a>
+                        <a href="{{ url_for('use_case_entity_detail') }}?uri={{ row.nanopub_uri|urlencode }}" class="template-link">
+                            Explore linked samples <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
                 </article>
             </div>
             {% endfor %}
         </div>
+        {% else %}
+        <div class="alert alert-light border">
+            No published sampling intention nanopublications found in the registry.
+        </div>
+        {% endif %}
 
         <div class="accordion sparql-accordion mt-4" id="sparqlAccordion">
             <div class="accordion-item">
@@ -80,7 +122,7 @@
                             aria-expanded="false"
                             aria-controls="sparqlCollapse">
                         <i class="bi bi-code-slash me-2"></i>
-                        Show SPARQL query
+                        Show SPARQL query (sparql/sampling_intentions.rq)
                     </button>
                 </h2>
 
@@ -88,32 +130,33 @@
                      class="accordion-collapse collapse"
                      aria-labelledby="sparqlHeading"
                      data-bs-parent="#sparqlAccordion">
-
                     <div class="accordion-body">
-
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <small class="text-muted">SPARQL query</small>
-
-                            <button class="btn btn-sm btn-outline-secondary"
-                                    type="button"
-                                    onclick="copySparqlQuery()">
-                                <i class="bi bi-clipboard me-1"></i>
-                                Copy query
+                            <button class="btn btn-sm btn-outline-secondary" type="button" onclick="copySparqlQuery()">
+                                <i class="bi bi-clipboard me-1"></i>Copy query
                             </button>
                         </div>
-
                         <pre class="sparql-code"><code id="sparqlQuery">{{ query }}</code></pre>
-
-                        <div id="copyFeedback"
-                             class="small text-success mt-2"
-                             aria-live="polite">
-                        </div>
-
+                        <div id="copyFeedback" class="small text-success mt-2" aria-live="polite"></div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </section>
+
+<script>
+async function copySparqlQuery() {
+    const query = document.getElementById("sparqlQuery").textContent;
+    const feedback = document.getElementById("copyFeedback");
+    try {
+        await navigator.clipboard.writeText(query);
+        feedback.textContent = "Query copied to clipboard!";
+    } catch (error) {
+        feedback.textContent = "Could not copy automatically. Please select and copy the query.";
+    }
+}
+</script>
 
 {% endblock %}
