@@ -1,0 +1,129 @@
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX np: <http://www.nanopub.org/nschema#>
+PREFIX npa: <http://purl.org/nanopub/admin/>
+PREFIX npx: <http://purl.org/nanopub/x/>
+PREFIX nt: <https://w3id.org/np/o/ntemplate/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX schema: <https://schema.org/>
+PREFIX bo: <https://w3id.org/spaces/biodiversity/r/ontology/>
+PREFIX biolink: <https://w3id.org/biolink/vocab/>
+PREFIX kpxl: <https://w3id.org/kpxl/biodiv/terms/>
+PREFIX gen: <https://w3id.org/kpxl/gen/terms/>
+
+# NPs4NPs Sample Collection records scoped to the Sample templateKind and NPs4NPs spaces,
+# excluding retracted, superseded, example, and draft nanopublications, and enforcing valid
+# ISO 6709 numeric coordinates directly in SPARQL.
+SELECT DISTINCT
+    ?np
+    ?sample
+    ?supersedes
+    ?label
+    ?created
+    ?creator
+    ?creator_name
+    ?attributed_to
+    ?template
+    ?timepoint
+    ?coordinates
+    ?ecosystem
+    ?ecosystem_label
+    ?material
+    ?material_label
+    ?sample_id
+    ?purpose
+    ?purpose_label
+    ?relates_to
+    ?comment
+WHERE {
+    GRAPH npa:graph {
+        ?np npx:hasNanopubType bo:Sample ;
+            npa:hasValidSignatureForPublicKeyHash ?pubkey ;
+            dct:created ?created ;
+            np:hasAssertion ?assertion ;
+            np:hasProvenance ?provenance ;
+            np:hasPublicationInfo ?pubinfo ;
+            npx:introduces ?sample .
+
+        FILTER NOT EXISTS {
+            ?inv npx:invalidates ?np ;
+                 npa:hasValidSignatureForPublicKeyHash ?pubkey .
+        }
+        FILTER NOT EXISTS {
+            ?sup npx:supersedes ?np ;
+                 npa:hasValidSignatureForPublicKeyHash ?pubkey .
+        }
+        FILTER NOT EXISTS { ?np npx:hasNanopubType npx:ExampleNanopub . }
+        FILTER NOT EXISTS { ?np npx:hasNanopubType npx:DraftNanopub . } # {{DRAFT_FILTER}}
+
+        OPTIONAL { ?np rdfs:label ?label . }
+        OPTIONAL { ?np dct:creator ?creator . }
+        OPTIONAL { ?np npx:supersedes ?supersedes . }
+    }
+
+    GRAPH ?pubinfo {
+        ?np nt:wasCreatedFromTemplate ?template .
+        OPTIONAL { ?creator foaf:name ?creator_name . }
+    }
+
+    # Restrict strictly to template versions of the NPs4NPs Sample Collection templateKind
+    FILTER EXISTS {
+        GRAPH ?tpl_assertion {
+            ?template dct:isVersionOf <https://w3id.org/np/RAgCh57tYtg-fTQeVwGwRGETodFYIjaY9KuXGRcSM1NPw/templateKind> .
+        }
+        GRAPH npa:graph {
+            ?tpl_np np:hasAssertion ?tpl_assertion ;
+                    npa:hasValidSignatureForPublicKeyHash ?tpl_pk .
+        }
+    }
+
+    # Restrict to NPs4NPs spaces (ZdoucLab / Biodiversity)
+    FILTER EXISTS {
+        VALUES ?allowed_space {
+            <https://w3id.org/spaces/zdouclab>
+            <https://w3id.org/spaces/biodiversity>
+        }
+        GRAPH ?space_assertion {
+            <https://w3id.org/np/RAgCh57tYtg-fTQeVwGwRGETodFYIjaY9KuXGRcSM1NPw/templateKind>
+                gen:isMaintainedBy ?allowed_space .
+        }
+        GRAPH npa:graph {
+            ?space_np np:hasAssertion ?space_assertion ;
+                      npa:hasValidSignatureForPublicKeyHash ?space_pk .
+        }
+    }
+
+    GRAPH ?assertion {
+        ?sample a bo:Sample ;
+                bo:hasSamplingLocation ?loc .
+        ?loc kpxl:hasLocationCoordinates ?coordinates .
+        FILTER(
+            REGEX(
+                STR(?coordinates),
+                "^[+-][0-9]+(?:[.][0-9]+)?[+-][0-9]+(?:[.][0-9]+)?(?:[+-][0-9]+(?:[.][0-9]+)?)?/?$"
+            )
+        )
+
+        OPTIONAL { ?loc bo:hasEcosystem ?ecosystem . }
+        OPTIONAL { ?sample biolink:timepoint ?timepoint . }
+        OPTIONAL {
+            ?sample bo:hasSampleMaterial ?mat .
+            OPTIONAL { ?mat a ?material . }
+            OPTIONAL { ?mat rdfs:label ?sample_id . }
+        }
+        OPTIONAL { ?sample bo:hasSamplingPurpose ?purpose . }
+        OPTIONAL { ?sample schema:about ?relates_to . }
+        OPTIONAL { ?assertion rdfs:comment ?comment . }
+    }
+
+    OPTIONAL { GRAPH ?provenance { ?assertion prov:wasAttributedTo ?attributed_to . } }
+    OPTIONAL { FILTER(BOUND(?ecosystem)) GRAPH ?pubinfo { ?ecosystem nt:hasLabelFromApi ?ecosystem_label . } }
+    OPTIONAL { FILTER(BOUND(?material)) GRAPH ?pubinfo { ?material nt:hasLabelFromApi ?material_label . } }
+    OPTIONAL { FILTER(BOUND(?purpose)) GRAPH ?pubinfo { ?purpose nt:hasLabelFromApi ?purpose_label . } }
+
+    # {{FILTERS}}
+}
+ORDER BY DESC(?created)
+# {{LIMIT}}

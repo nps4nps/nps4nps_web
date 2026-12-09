@@ -37,6 +37,10 @@ dependencies = [
 [project.urls]
 "Repository" = "https://github.com/nps4nps/nps4nps_web"
 
+[project.scripts]
+sync-nanopubs = "app.cli.sync_nanopubs:main"
+debug-sparql = "app.cli.debug_sparql:main"
+
 [project.optional-dependencies]
 dev = [
     "prek>=0.5.5",

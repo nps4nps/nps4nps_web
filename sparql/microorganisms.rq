@@ -1,0 +1,118 @@
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX np: <http://www.nanopub.org/nschema#>
+PREFIX npa: <http://purl.org/nanopub/admin/>
+PREFIX npx: <http://purl.org/nanopub/x/>
+PREFIX nt: <https://w3id.org/np/o/ntemplate/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX sio: <http://semanticscience.org/resource/>
+PREFIX dwciri: <http://rs.tdwg.org/dwc/iri/>
+PREFIX biolink: <https://w3id.org/biolink/vocab/>
+PREFIX biodiv: <https://w3id.org/kpxl/biodiv/terms/>
+PREFIX bo: <https://w3id.org/spaces/biodiversity/r/ontology/>
+PREFIX gen: <https://w3id.org/kpxl/gen/terms/>
+
+# NPs4NPs Microorganism strain records scoped to the Microorganism templateKind,
+# excluding retracted, superseded, example, and draft nanopublications.
+SELECT DISTINCT
+    ?np
+    ?microorganism
+    ?supersedes
+    ?label
+    ?strain_id
+    ?created
+    ?creator
+    ?creator_name
+    ?attributed_to
+    ?template
+    ?taxon
+    ?taxon_label
+    ?collection
+    ?source_ref
+    ?sequence_uri
+    ?cultivation_temp
+    ?cultivation_medium
+    ?comment
+WHERE {
+    VALUES ?strain_type { obo:NCIT_C14329 bo:Microorganism }
+
+    GRAPH npa:graph {
+        ?np npx:hasNanopubType ?strain_type ;
+            npa:hasValidSignatureForPublicKeyHash ?pubkey ;
+            dct:created ?created ;
+            np:hasAssertion ?assertion ;
+            np:hasProvenance ?provenance ;
+            np:hasPublicationInfo ?pubinfo ;
+            npx:introduces ?microorganism .
+
+        FILTER NOT EXISTS {
+            ?inv npx:invalidates ?np ;
+                 npa:hasValidSignatureForPublicKeyHash ?pubkey .
+        }
+        FILTER NOT EXISTS {
+            ?sup npx:supersedes ?np ;
+                 npa:hasValidSignatureForPublicKeyHash ?pubkey .
+        }
+        FILTER NOT EXISTS { ?np npx:hasNanopubType npx:ExampleNanopub . }
+        FILTER NOT EXISTS { ?np npx:hasNanopubType npx:DraftNanopub . } # {{DRAFT_FILTER}}
+
+        OPTIONAL { ?np rdfs:label ?label . }
+        OPTIONAL { ?np dct:creator ?creator . }
+        OPTIONAL { ?np npx:supersedes ?supersedes . }
+    }
+
+    GRAPH ?pubinfo {
+        ?np nt:wasCreatedFromTemplate ?template .
+        OPTIONAL { ?creator foaf:name ?creator_name . }
+    }
+
+    FILTER EXISTS {
+        GRAPH ?tpl_assertion {
+            ?template dct:isVersionOf <https://w3id.org/np/RAyqTyJN6BBXFVOArX3TyxHKjMXXLQ5UKTfFUEfUbfd-M/templateKind> .
+        }
+        GRAPH npa:graph {
+            ?tpl_np np:hasAssertion ?tpl_assertion ;
+                    npa:hasValidSignatureForPublicKeyHash ?tpl_pk .
+        }
+    }
+
+    FILTER EXISTS {
+        VALUES ?allowed_space {
+            <https://w3id.org/spaces/zdouclab>
+            <https://w3id.org/spaces/biodiversity>
+        }
+        GRAPH ?space_assertion {
+            <https://w3id.org/np/RAyqTyJN6BBXFVOArX3TyxHKjMXXLQ5UKTfFUEfUbfd-M/templateKind>
+                gen:isMaintainedBy ?allowed_space .
+        }
+        GRAPH npa:graph {
+            ?space_np np:hasAssertion ?space_assertion ;
+                      npa:hasValidSignatureForPublicKeyHash ?space_pk .
+        }
+    }
+
+    GRAPH ?assertion {
+        ?microorganism a ?strain_type .
+        OPTIONAL { ?microorganism rdfs:label ?strain_id . }
+        OPTIONAL { ?microorganism biodiv:hasTaxonName ?taxon . }
+        OPTIONAL { ?microorganism dwciri:inCollection ?collection . }
+        OPTIONAL { ?microorganism sio:SIO_000628 ?source_ref . }
+        OPTIONAL { ?microorganism biolink:object ?sequence_uri . }
+        OPTIONAL {
+            ?microorganism bo:hasCultivationCondition ?cult .
+            OPTIONAL { ?cult <http://softeng.polito.it/rsctx#hasTemperature> ?cultivation_temp . }
+            OPTIONAL { ?cult <http://purl.org/spar/cito/isDescribedBy> ?cultivation_medium . }
+        }
+        OPTIONAL { ?assertion rdfs:comment ?comment . }
+    }
+
+    OPTIONAL { GRAPH ?provenance { ?assertion prov:wasAttributedTo ?attributed_to . } }
+    OPTIONAL { FILTER(BOUND(?taxon)) GRAPH ?pubinfo { ?taxon nt:hasLabelFromApi ?taxon_label . } }
+
+    # {{FILTERS}}
+}
+ORDER BY DESC(?created)
+# {{LIMIT}}

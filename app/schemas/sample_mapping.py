@@ -1,195 +1,57 @@
 from pydantic import BaseModel
 
+from app.services.sparql_loader import SparqlFilterParams, build_sparql_query
+
 
 class SampleMapping(BaseModel):
-    """Parses input parameters and generates SPARQL query"""
+    """Parses optional sampling filter parameters and builds the samples SPARQL query."""
+
+    year_min: int | None = None
+    year_max: int | None = None
+    ecosystem_uri: str | None = None
+    material_uri: str | None = None
+    orcid: str | None = None
+    include_drafts: bool = False
+    limit: int | None = None
 
     @property
-    def headers(self) -> list:
+    def headers(self) -> list[str]:
         return [
             "np",
+            "sample",
+            "supersedes",
             "label",
+            "created",
+            "creator",
+            "creator_name",
+            "attributed_to",
+            "template",
             "timepoint",
             "coordinates",
             "ecosystem",
             "ecosystem_label",
             "material",
             "material_label",
+            "sample_id",
             "purpose",
             "purpose_label",
+            "relates_to",
+            "comment",
         ]
 
     @property
     def query(self) -> str:
-        return """
-prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-prefix dct: <http://purl.org/dc/terms/>
-prefix np: <http://www.nanopub.org/nschema#>
-prefix npa: <http://purl.org/nanopub/admin/>
-prefix npx: <http://purl.org/nanopub/x/>
-prefix nt: <https://w3id.org/np/o/ntemplate/>
-prefix bio: <https://w3id.org/spaces/biodiversity/r/ontology/>
-prefix biolink: <https://w3id.org/biolink/vocab/>
-prefix kpxl: <https://w3id.org/kpxl/biodiv/terms/>
-
-SELECT DISTINCT
-    ?np 
-    ?label 
-    ?timepoint 
-    ?coordinates
-    ?ecosystem
-    ?ecosystem_label
-    ?material
-    ?material_label
-    ?purpose 
-    ?purpose_label
-
-WHERE {
-    graph npa:graph {
-        ?np npa:hasValidSignatureForPublicKey ?pubkey .
-        filter not exists { ?npx npx:invalidates ?np ; npa:hasValidSignatureForPublicKey ?pubkey . }
-        ?np dct:created ?date .
-        ?np np:hasAssertion ?assertion .
-        ?np np:hasPublicationInfo ?pubinfo .
-        ?np npx:introduces ?sample .
-        optional { ?np rdfs:label ?label }
-    }
-
-    FILTER NOT EXISTS {
-        ?np a <http://purl.org/nanopub/x/DraftNanopub> .
-    }
-      
-    GRAPH ?assertion {
-        ?sample a bio:Sample .
-    
-        OPTIONAL {
-            ?sample biolink:timepoint ?timepoint
-        }
-    
-        OPTIONAL {
-            ?sample bio:hasSamplingLocation ?loc .
-            OPTIONAL { 
-                ?loc kpxl:hasLocationCoordinates ?coordinates 
-            }
-            OPTIONAL { 
-                ?loc bio:hasEcosystem ?ecosystem
-            }
-        }
-        
-        OPTIONAL {
-            ?sample bio:hasSampleMaterial ?mat . ?mat a ?material
-        }
-        
-        OPTIONAL {
-            ?sample bio:hasSamplingPurpose ?purpose
-        }
-    }
-    
-    OPTIONAL {
-        graph ?pubinfo { ?ecosystem nt:hasLabelFromApi ?ecosystem_label }
-    }
-    OPTIONAL {
-        graph ?pubinfo { ?material nt:hasLabelFromApi ?material_label }
-    }
-    OPTIONAL {
-        graph ?pubinfo { ?purpose nt:hasLabelFromApi ?purpose_label }
-    }
-}   
-"""
+        params = SparqlFilterParams(
+            year_min=self.year_min,
+            year_max=self.year_max,
+            ecosystem_uri=self.ecosystem_uri,
+            material_uri=self.material_uri,
+            orcid=self.orcid,
+            include_drafts=self.include_drafts,
+            limit=self.limit,
+        )
+        return build_sparql_query("samples", params=params)
 
 
-class DefaultSampleMapping(BaseModel):
-    """Parses input parameters and generates SPARQL query"""
-
-    @property
-    def headers(self) -> list:
-        return [
-            "np",
-            "label",
-            "timepoint",
-            "coordinates",
-            "ecosystem",
-            "ecosystem_label",
-            "material",
-            "material_label",
-            "purpose",
-            "purpose_label",
-        ]
-
-    @property
-    def query(self) -> str:
-        return """
-prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-prefix dct: <http://purl.org/dc/terms/>
-prefix np: <http://www.nanopub.org/nschema#>
-prefix npa: <http://purl.org/nanopub/admin/>
-prefix npx: <http://purl.org/nanopub/x/>
-prefix nt: <https://w3id.org/np/o/ntemplate/>
-prefix bio: <https://w3id.org/spaces/biodiversity/r/ontology/>
-prefix biolink: <https://w3id.org/biolink/vocab/>
-prefix kpxl: <https://w3id.org/kpxl/biodiv/terms/>
-
-SELECT DISTINCT
-    ?np 
-    ?label 
-    ?timepoint 
-    ?coordinates
-    ?ecosystem
-    ?ecosystem_label
-    ?material
-    ?material_label
-    ?purpose 
-    ?purpose_label
-
-WHERE {
-    graph npa:graph {
-        ?np npa:hasValidSignatureForPublicKey ?pubkey .
-        filter not exists { ?npx npx:invalidates ?np ; npa:hasValidSignatureForPublicKey ?pubkey . }
-        ?np dct:created ?date .
-        ?np np:hasAssertion ?assertion .
-        ?np np:hasPublicationInfo ?pubinfo .
-        ?np npx:introduces ?sample .
-        optional { ?np rdfs:label ?label }
-    }
-
-    FILTER NOT EXISTS {
-        ?np a <http://purl.org/nanopub/x/DraftNanopub> .
-    }
-
-    GRAPH ?assertion {
-        ?sample a bio:Sample .
-
-        OPTIONAL {
-            ?sample biolink:timepoint ?timepoint
-        }
-
-        OPTIONAL {
-            ?sample bio:hasSamplingLocation ?loc .
-            OPTIONAL { 
-                ?loc kpxl:hasLocationCoordinates ?coordinates 
-            }
-            OPTIONAL { 
-                ?loc bio:hasEcosystem ?ecosystem
-            }
-        }
-
-        OPTIONAL {
-            ?sample bio:hasSampleMaterial ?mat . ?mat a ?material
-        }
-
-        OPTIONAL {
-            ?sample bio:hasSamplingPurpose ?purpose
-        }
-    }
-
-    OPTIONAL {
-        graph ?pubinfo { ?ecosystem nt:hasLabelFromApi ?ecosystem_label }
-    }
-    OPTIONAL {
-        graph ?pubinfo { ?material nt:hasLabelFromApi ?material_label }
-    }
-    OPTIONAL {
-        graph ?pubinfo { ?purpose nt:hasLabelFromApi ?purpose_label }
-    }
-}   
-"""
+class DefaultSampleMapping(SampleMapping):
+    """Default unrestricted NPs4NPs sampling query configuration."""
