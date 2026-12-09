@@ -2,15 +2,52 @@ import json
 import logging
 from datetime import UTC, datetime
 
+import pandas as pd
+
 from app.core.celery_app import celery
 from app.core.config import settings
-from app.schemas.sample_mapping import DefaultSampleMapping
+from app.db.sqlite_store import NanopubStore
 from app.services.formatting_services import format_query_results
 from app.services.plotting_service import create_sampling_map
 from app.services.query_service import nanopub_query
 from app.services.sample_mapping import prepare_mapping
+from app.services.sync_service import sync_all_nanopubs
 
 logger = logging.getLogger(__name__)
+
+
+def _samples_to_dataframe(samples: list[dict]) -> pd.DataFrame:
+    if not samples:
+        return pd.DataFrame()
+    rows = []
+    for s in samples:
+        rows.append(
+            {
+                "np": s["nanopub_uri"],
+                "sample": s.get("entity_uri"),
+                "label": s.get("label") or "Sample",
+                "sample_id": s.get("sample_id"),
+                "date": pd.to_datetime(s.get("timepoint"), errors="coerce"),
+                "timepoint": s.get("timepoint"),
+                "year": s.get("sample_year"),
+                "lat": s["lat"],
+                "lng": s["lng"],
+                "altitude": s.get("altitude"),
+                "ecosystem": s.get("ecosystem_uri"),
+                "ecosystem_label": s.get("ecosystem_label") or "unknown biome",
+                "ecosystem_description": s.get("ecosystem_description"),
+                "material": s.get("material_uri"),
+                "material_label": s.get("material_label"),
+                "material_description": s.get("material_description"),
+                "purpose": s.get("purpose_uri"),
+                "purpose_label": s.get("purpose_label"),
+                "creator_orcid": s.get("creator_orcid"),
+                "creator_orcid_uri": s.get("creator_orcid_uri"),
+                "creator_name": s.get("creator_name"),
+                "resolved_intention_np": s.get("resolved_intention_np"),
+            }
+        )
+    return pd.DataFrame(rows)
 
 
 @celery.task(
@@ -19,11 +56,7 @@ logger = logging.getLogger(__name__)
     name="app.tasks.sampling.sample_mapping",
 )
 def sample_mapping(self, query: str, headers: list) -> dict:
-    """Generate the sample map, populated from nanopub data
-
-    Returns:
-        A dict consisting of the map html and the csv used to populate it.
-    """
+    """Generate a sampling map directly from a parameterized SPARQL query."""
 
     def update(msg: str) -> None:
         self.update_state(state="PROGRESS", meta={"message": msg})
@@ -34,7 +67,7 @@ def sample_mapping(self, query: str, headers: list) -> dict:
         formatted_results, format_msg = format_query_results(query_results, headers)
         update(format_msg)
 
-        update("Resolving URIs to labels, prepare mapping")
+        update("Validating coordinates and labels")
         formatted_results, format_msg = prepare_mapping(formatted_results)
         update(format_msg)
 
@@ -60,20 +93,13 @@ def sample_mapping(self, query: str, headers: list) -> dict:
 
 @celery.task(name="app.tasks.sampling.rfrsh_dflt_sample_map")
 def rfrsh_dflt_sample_map():
-    """Refreshes default sample map"""
-    logger.info("Refreshing default sampling map")
+    """Sync all Nanopublications into SQLite and refresh cached default map artifacts."""
+    logger.info("Refreshing SQLite nanopub cache and default sampling map")
     try:
-        def_sample_map = DefaultSampleMapping()
-        query_results = nanopub_query(def_sample_map.query)
-        formatted_results, format_msg = format_query_results(
-            query_results, def_sample_map.headers
-        )
-        logger.info(format_msg)
-        logger.info("Resolving URIs to labels, prepare mapping")
-        formatted_results, format_msg = prepare_mapping(formatted_results)
-        logger.info(format_msg)
-        logger.info("Rendering the map")
-        html = create_sampling_map(formatted_results)
+        report = sync_all_nanopubs()
+        store = NanopubStore(settings.db_path)
+        samples_df = _samples_to_dataframe(store.get_samples())
+        html = create_sampling_map(samples_df)
 
         settings.map_dir.mkdir(parents=True, exist_ok=True)
         temp_file = settings.map_dir / f"{settings.dflt_sample_map_name}.tmp"
@@ -87,17 +113,20 @@ def rfrsh_dflt_sample_map():
         temp_file.replace(final_file)
 
         temp_json_file.write_text(
-            json.dumps({"last_updated": datetime.now(UTC).isoformat()}),
+            json.dumps(
+                {"last_updated": report.synced_at or datetime.now(UTC).isoformat()}
+            ),
             encoding="utf-8",
         )
         temp_json_file.replace(final_json_file)
 
-        formatted_results.to_csv(temp_csv_file, index=False)
+        samples_df.to_csv(temp_csv_file, index=False)
         temp_csv_file.replace(final_csv_file)
 
-        logger.info("Default sampling map successfully refreshed")
+        logger.info(
+            "Default sampling map and SQLite cache refreshed: %s", report.counts
+        )
         return "Map refreshed successfully"
-
     except Exception:
         logger.exception("Failed to refresh default sampling map")
         raise
@@ -105,15 +134,13 @@ def rfrsh_dflt_sample_map():
 
 @celery.task(name="app.tasks.sampling.init_dft_sample_map")
 def init_dft_sample_map():
-    """Generate sample map if not exists"""
+    """Initialize SQLite store and default sample map if missing."""
+    store = NanopubStore(settings.db_path)
     dflt_map = settings.map_dir / f"{settings.dflt_sample_map_name}.html"
-    dflt_json = settings.map_dir / f"{settings.dflt_sample_map_name}.json"
-    dflt_csv = settings.map_dir / f"{settings.dflt_sample_map_name}.csv"
-
-    if dflt_map.exists() and dflt_json.exists() and dflt_csv.exists():
-        logger.info("Default sample map already exists. Skipping initialization.")
+    if store.has_data() and dflt_map.exists():
+        logger.info(
+            "Nanopub SQLite store and map already exist. Skipping initialization."
+        )
         return
-
-    logger.info("No default map found. Generating initial map.")
-
+    logger.info("No local nanopub cache found. Running initial sync.")
     rfrsh_dflt_sample_map.delay()

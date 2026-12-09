@@ -1,0 +1,74 @@
+{
+  "head": {
+    "vars": [
+      "np", "intention", "supersedes", "label", "created", "creator",
+      "creator_name", "attributed_to", "template", "start_time", "end_time",
+      "geo_id", "geo_id_direct", "ecosystem", "ecosystem_label",
+      "material", "material_label", "purpose", "purpose_label", "comment"
+    ]
+  },
+  "results": {
+    "bindings": [
+      {
+        "np": {"type": "uri", "value": "https://w3id.org/np/RASghp9-h13_XzNLhZVvbi--eCx3AWOJR9pTEaMNqSIdQ"},
+        "intention": {"type": "uri", "value": "https://w3id.org/np/RAmjU8ghkqYZJEdKozIX0RKoBSBByT3QTYvNqQeB6UJR0/intention"},
+        "supersedes": {"type": "uri", "value": "https://w3id.org/np/RAmjU8ghkqYZJEdKozIX0RKoBSBByT3QTYvNqQeB6UJR0"},
+        "label": {"type": "literal", "value": "Intention to sample active permafrost layer in polar desert ecosystem"},
+        "created": {"type": "literal", "value": "2026-12-05T14:43:06.944Z"},
+        "creator": {"type": "uri", "value": "https://orcid.org/0000-0003-3384-5328"},
+        "creator_name": {"type": "literal", "value": "Stanislava Kralova"},
+        "attributed_to": {"type": "uri", "value": "https://orcid.org/0000-0003-3384-5328"},
+        "template": {"type": "uri", "value": "https://w3id.org/np/RAjxMbukk3NIbmB2nPt_Nn0GQ70LCvqX38JUT9iklMdyw/template"},
+        "start_time": {"type": "literal", "value": "2027-01-01"},
+        "end_time": {"type": "literal", "value": "2027-03-31"},
+        "geo_id": {"type": "uri", "value": "https://sws.geonames.org/6620713/"},
+        "ecosystem": {"type": "uri", "value": "http://purl.obolibrary.org/obo/ENVO_01001904"},
+        "ecosystem_label": {"type": "literal", "value": "polar desert ecosystem - A desert ecosystem subject to polar conditions."},
+        "material": {"type": "uri", "value": "http://purl.obolibrary.org/obo/ENVO_04000009"},
+        "material_label": {"type": "literal", "value": "active permafrost layer - Ground subject to annual thawing and freezing."},
+        "purpose": {"type": "uri", "value": "http://id.nlm.nih.gov/mesh/D001431"},
+        "purpose_label": {"type": "literal", "value": "Bacteriological Techniques - Techniques used in studying bacteria."},
+        "comment": {"type": "literal", "value": "Sampling from 0-20cm of depth."}
+      },
+      {
+        "np": {"type": "uri", "value": "https://w3id.org/np/RASghp9-h13_XzNLhZVvbi--eCx3AWOJR9pTEaMNqSIdQ"},
+        "intention": {"type": "uri", "value": "https://w3id.org/np/RAmjU8ghkqYZJEdKozIX0RKoBSBByT3QTYvNqQeB6UJR0/intention"},
+        "supersedes": {"type": "uri", "value": "https://w3id.org/np/RAmjU8ghkqYZJEdKozIX0RKoBSBByT3QTYvNqQeB6UJR0"},
+        "label": {"type": "literal", "value": "Intention to sample active permafrost layer in polar desert ecosystem"},
+        "created": {"type": "literal", "value": "2026-12-05T14:43:06.944Z"},
+        "creator": {"type": "uri", "value": "https://orcid.org/0000-0003-3384-5328"},
+        "creator_name": {"type": "literal", "value": "Stanislava Kralova"},
+        "attributed_to": {"type": "uri", "value": "https://orcid.org/0000-0003-3384-5328"},
+        "template": {"type": "uri", "value": "https://w3id.org/np/RAjxMbukk3NIbmB2nPt_Nn0GQ70LCvqX38JUT9iklMdyw/template"},
+        "start_time": {"type": "literal", "value": "2027-01-01"},
+        "end_time": {"type": "literal", "value": "2027-03-31"},
+        "geo_id": {"type": "uri", "value": "https://sws.geonames.org/6620713/"},
+        "ecosystem": {"type": "uri", "value": "http://purl.obolibrary.org/obo/ENVO_01001904"},
+        "ecosystem_label": {"type": "literal", "value": "polar desert ecosystem - A desert ecosystem subject to polar conditions."},
+        "material": {"type": "uri", "value": "http://purl.obolibrary.org/obo/ENVO_03600084"},
+        "material_label": {"type": "literal", "value": "lichen material - An organic material derived from lichen mats."},
+        "purpose": {"type": "uri", "value": "http://id.nlm.nih.gov/mesh/D054892"},
+        "purpose_label": {"type": "literal", "value": "Metagenome - Collective genome of microorganisms."},
+        "comment": {"type": "literal", "value": "Sampling from 0-20cm of depth."}
+      },
+      {
+        "np": {"type": "uri", "value": "https://w3id.org/np/RA9i2LtGuj-4evevaUMpYtWwPzowQBLQfg_xytOD-fDY0"},
+        "intention": {"type": "uri", "value": "https://w3id.org/np/RAvH2rXEFF9PbkFrzfoMAnYoSdQ1sx_09h6uoXzQLSGsQ/association"},
+        "supersedes": {"type": "uri", "value": "https://w3id.org/np/RAvH2rXEFF9PbkFrzfoMAnYoSdQ1sx_09h6uoXzQLSGsQ"},
+        "label": {"type": "literal", "value": "Intention to sample  in sws.geonames.org/2782113"},
+        "created": {"type": "literal", "value": "2026-07-10T20:29:45.085Z"},
+        "creator": {"type": "uri", "value": "https://orcid.org/0000-0001-6534-6609"},
+        "creator_name": {"type": "literal", "value": "Mitja M. Zdouc"},
+        "attributed_to": {"type": "uri", "value": "https://orcid.org/0000-0001-6534-6609"},
+        "template": {"type": "uri", "value": "https://w3id.org/np/RAUhaZxpkJi7vJIDq3ppFSHIliCGozq5328pJWLT2337w"},
+        "start_time": {"type": "literal", "value": "2026-07-01"},
+        "end_time": {"type": "literal", "value": "2026-10-31"},
+        "geo_id_direct": {"type": "uri", "value": "https://sws.geonames.org/2782113/"},
+        "material": {"type": "uri", "value": "http://purl.obolibrary.org/obo/ENVO_00001998"},
+        "material_label": {"type": "literal", "value": "soil - An environmental material composed of minerals and organic matter."},
+        "purpose": {"type": "uri", "value": "http://id.nlm.nih.gov/mesh/D044822"},
+        "purpose_label": {"type": "literal", "value": "Biodiversity - The variety of all native living organisms."}
+      }
+    ]
+  }
+}

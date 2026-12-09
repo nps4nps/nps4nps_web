@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block title %}{{ detail.title if detail else "Entity Not Found" }} — NPs4NPs{% endblock %}
+
+{% block content %}
+
+<section class="subpage-hero">
+    <div class="container">
+        <div class="mb-3">
+            <a href="{{ url_for('use_cases_explorer') }}" class="text-body-link small">
+                <i class="bi bi-arrow-left me-1"></i>Back to Use-Case Explorer
+            </a>
+        </div>
+
+        {% if not detail %}
+        <span class="eyebrow">ENTITY LOOKUP</span>
+        <h1 class="subpage-title mt-3">Entity not found in synced registry</h1>
+        <p class="subpage-lead">
+            No synced NPs4NPs nanopublication matches <code>{{ requested_uri }}</code>.
+        </p>
+        {% else %}
+        <span class="eyebrow"><span class="eyebrow-dot"></span> {{ detail.kind|upper }} ENTITY</span>
+        <h1 class="subpage-title mt-3">{{ detail.title }}</h1>
+        <p class="subpage-lead mb-3">
+            <code>{{ detail.uri }}</code>
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+            {% if detail.record and detail.record.nanopub_uri %}
+            <a href="{{ detail.record.nanopub_uri }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+                <i class="bi bi-file-earmark-check me-1"></i>View Trusty Nanopublication &#8599;
+            </a>
+            {% endif %}
+            <a href="{{ detail.nanodash_url }}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-box-arrow-up-right me-1"></i>Open in Nanodash
+            </a>
+            {% if detail.kind == "sample" %}
+            <a href="{{ url_for('get_default_map_sample') }}{% if detail.record.creator_orcid %}?orcid={{ detail.record.creator_orcid|urlencode }}{% endif %}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-geo-alt me-1"></i>View on Sampling Map
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% if detail %}
+<section class="docs-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="legal-card h-100">
+                    <div class="legal-card-header">
+                        <i class="bi bi-info-circle"></i>
+                        <h3>Entity properties</h3>
+                    </div>
+
+                    {% if detail.kind == "compound" and detail.record.structure_image_url %}
+                    <div class="compound-thumb mb-3 rounded border">
+                        <img src="{{ detail.record.structure_image_url }}" alt="Structure of {{ detail.title }}">
+                    </div>
+                    {% endif %}
+
+                    <dl class="small mb-0">
+                        <dt class="text-muted">Canonical URI</dt>
+                        <dd class="text-break"><a href="{{ detail.uri }}" target="_blank" rel="noopener">{{ detail.uri }}</a></dd>
+
+                        {% if detail.kind == "sample" %}
+                        <dt class="text-muted">Sample ID</dt>
+                        <dd>{{ detail.record.sample_id or "—" }}</dd>
+                        <dt class="text-muted">Ecosystem</dt>
+                        <dd>{{ detail.record.ecosystem_label or "—" }}</dd>
+                        <dt class="text-muted">Material</dt>
+                        <dd>{{ detail.record.material_label or "—" }}</dd>
+                        <dt class="text-muted">Coordinates</dt>
+                        <dd>{{ "%.5f"|format(detail.record.lat) }}, {{ "%.5f"|format(detail.record.lng) }} {% if detail.record.altitude is not none %}({{ detail.record.altitude|int }} m){% endif %}</dd>
+                        <dt class="text-muted">Collected</dt>
+                        <dd>{{ detail.record.timepoint or "—" }}</dd>
+
+                        {% elif detail.kind == "microorganism" %}
+                        <dt class="text-muted">Strain ID</dt>
+                        <dd>{{ detail.record.strain_id or "—" }}</dd>
+                        <dt class="text-muted">Taxon</dt>
+                        <dd>
+                            {% if detail.record.taxon_uri %}
+                            <a href="{{ url_for('use_case_entity_detail') }}?uri={{ detail.record.taxon_uri|urlencode }}"><i>{{ detail.record.taxon_label }}</i></a>
+                            {% else %}—{% endif %}
+                        </dd>
+                        <dt class="text-muted">Culture collection</dt>
+                        <dd>{% if detail.record.collection_uri %}<a href="{{ detail.record.collection_uri }}" target="_blank" rel="noopener">{{ detail.record.collection_uri }}</a>{% else %}—{% endif %}</dd>
+                        {% if detail.record.sequences %}
+                        <dt class="text-muted">Sequences / BioProjects</dt>
+                        <dd>
+                            {% for seq in detail.record.sequences %}
+                            <div><a href="{{ seq }}" target="_blank" rel="noopener">{{ seq }}</a></div>
+                            {% endfor %}
+                        </dd>
+                        {% endif %}
+                        {% if detail.record.cultivation_temp or detail.record.cultivation_medium %}
+                        <dt class="text-muted">Cultivation</dt>
+                        <dd>{{ detail.record.cultivation_temp or "" }} {% if detail.record.cultivation_medium %}&middot; <a href="{{ detail.record.cultivation_medium }}" target="_blank" rel="noopener">Medium protocol</a>{% endif %}</dd>
+                        {% endif %}
+
+                        {% elif detail.kind == "extract" %}
+                        <dt class="text-muted">Extract ID</dt>
+                        <dd>{{ detail.record.extract_id or "—" }}</dd>
+                        <dt class="text-muted">Extract type</dt>
+                        <dd>{{ detail.record.extract_type_label or "—" }}</dd>
+                        <dt class="text-muted">Target assay</dt>
+                        <dd>{{ detail.record.assay_target_label or "—" }}</dd>
+                        <dt class="text-muted">Storage</dt>
+                        <dd>{{ detail.record.storage_label or "—" }}</dd>
+
+                        {% elif detail.kind == "compound" %}
+                        {% if detail.record.compound_description %}
+                        <dt class="text-muted">Definition</dt>
+                        <dd>{{ detail.record.compound_description }}</dd>
+                        {% endif %}
+                        {% if detail.record.pubchem_url %}
+                        <dt class="text-muted">PubChem</dt>
+                        <dd><a href="{{ detail.record.pubchem_url }}" target="_blank" rel="noopener">{{ detail.record.pubchem_url }}</a></dd>
+                        {% endif %}
+                        {% endif %}
+
+                        {% if detail.record and detail.record.creator_orcid_uri %}
+                        <dt class="text-muted">Creator ORCID</dt>
+                        <dd><a href="{{ detail.record.creator_orcid_uri }}" target="_blank" rel="noopener">{{ detail.record.creator_name or detail.record.creator_orcid }} ({{ detail.record.creator_orcid }})</a></dd>
+                        {% endif %}
+
+                        {% if detail.record and detail.record.comment %}
+                        <dt class="text-muted">Note</dt>
+                        <dd>{{ detail.record.comment }}</dd>
+                        {% endif %}
+                    </dl>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="legal-card h-100">
+                    <div class="legal-card-header">
+                        <i class="bi bi-diagram-3"></i>
+                        <h3>Provenance graph</h3>
+                    </div>
+
+                    <div class="chain-flow">
+                        {% for node in detail.upstream %}
+                        <div class="chain-node">
+                            <span class="chain-stage">{{ node.kind|upper }} (UPSTREAM)</span>
+                            <strong class="chain-title">{{ node.strain_id or node.extract_id or node.sample_id or node.label }}</strong>
+                            <small class="chain-sub">{{ node.ecosystem_label or node.taxon_label or "" }}</small>
+                            <div class="chain-links mt-auto pt-2">
+                                <a href="{{ url_for('use_case_entity_detail') }}?uri={{ node.nanopub_uri|urlencode }}" class="small fw-semibold">Inspect &rarr;</a>
+                                <a href="{{ node.nanopub_uri }}" target="_blank" rel="noopener" class="small text-muted">Nanopub &#8599;</a>
+                            </div>
+                        </div>
+                        <div class="chain-arrow" aria-hidden="true"><i class="bi bi-arrow-right"></i></div>
+                        {% endfor %}
+
+                        <div class="chain-node border-success">
+                            <span class="chain-stage">{{ detail.kind|upper }} (FOCUS)</span>
+                            <strong class="chain-title">{{ detail.title }}</strong>
+                            <small class="chain-sub">{{ detail.dereplications|length }} dereplication(s) &middot; {{ detail.downstream|length }} child record(s)</small>
+                        </div>
+
+                        {% for node in detail.downstream %}
+                        <div class="chain-arrow" aria-hidden="true"><i class="bi bi-arrow-right"></i></div>
+                        <div class="chain-node">
+                            <span class="chain-stage">{{ node.kind|upper }} (OBTAINED)</span>
+                            <strong class="chain-title">{{ node.strain_id or node.extract_id or node.sample_id or node.label }}</strong>
+                            <small class="chain-sub">{{ node.taxon_label or node.ecosystem_label or "" }}</small>
+                            <div class="chain-links mt-auto pt-2">
+                                <a href="{{ url_for('use_case_entity_detail') }}?uri={{ node.nanopub_uri|urlencode }}" class="small fw-semibold">Inspect &rarr;</a>
+                                <a href="{{ node.nanopub_uri }}" target="_blank" rel="noopener" class="small text-muted">Nanopub &#8599;</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    {% if detail.dereplications %}
+                    <h4 class="h6 fw-bold mt-4 mb-2">Connected dereplication records ({{ detail.dereplications|length }})</h4>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Compound</th>
+                                    <th>MSI</th>
+                                    <th>Producer / Source</th>
+                                    <th>Reference</th>
+                                    <th>Nanopub</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for d in detail.dereplications %}
+                                <tr>
+                                    <td class="fw-semibold">
+                                        <a href="{{ url_for('use_case_entity_detail') }}?uri={{ (d.compound_iri or d.nanopub_uri)|urlencode }}">
+                                            {{ d.compound_display_name }}
+                                        </a>
+                                    </td>
+                                    <td>{% if d.msi_level %}<span class="badge text-bg-success">{{ d.msi_level }}</span>{% else %}—{% endif %}</td>
+                                    <td class="small">{{ d.taxon_label or d.source_type_label or "—" }}</td>
+                                    <td class="small">{% if d.reference_doi %}<a href="{{ d.reference_doi }}" target="_blank" rel="noopener">DOI &#8599;</a>{% else %}—{% endif %}</td>
+                                    <td class="small"><a href="{{ d.nanopub_uri }}" target="_blank" rel="noopener">Nanopub &#8599;</a></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

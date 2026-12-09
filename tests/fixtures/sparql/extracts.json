@@ -1,0 +1,35 @@
+{
+  "head": {
+    "vars": [
+      "np", "extract", "supersedes", "label", "extract_id", "created",
+      "creator", "creator_name", "attributed_to", "template",
+      "extract_type", "extract_type_label", "assay_target", "assay_target_label",
+      "protocol", "storage", "storage_label", "source_ref", "comment"
+    ]
+  },
+  "results": {
+    "bindings": [
+      {
+        "np": {"type": "uri", "value": "https://w3id.org/np/RA28apnZECweKAOGWeUo8cMXnYS0jmFVrAloO2zVVcMug"},
+        "extract": {"type": "uri", "value": "https://w3id.org/np/RAkUdDeelGGMGdXu-nycpvQFYMdj5eNU7A1YC0FqmiFCI/extract"},
+        "supersedes": {"type": "uri", "value": "https://w3id.org/np/RAkUdDeelGGMGdXu-nycpvQFYMdj5eNU7A1YC0FqmiFCI"},
+        "label": {"type": "literal", "value": "Extracting Mixture for metabolomic profiling by mass spectrometer with ID crude organic extract A. pinea F5 MEB"},
+        "extract_id": {"type": "literal", "value": "crude organic extract A. pinea F5 MEB"},
+        "created": {"type": "literal", "value": "2026-12-09T13:50:09.407Z"},
+        "creator": {"type": "uri", "value": "https://orcid.org/0000-0003-4819-2251"},
+        "creator_name": {"type": "literal", "value": "Riccardo Iacovelli"},
+        "attributed_to": {"type": "uri", "value": "https://orcid.org/0000-0003-4819-2251"},
+        "template": {"type": "uri", "value": "https://w3id.org/np/RAHnKy3X8mY_SnkooZL3jduGdKggDNdKYoK-WOiCXXUCw/template"},
+        "extract_type": {"type": "uri", "value": "http://purl.obolibrary.org/obo/NCIT_C45305"},
+        "extract_type_label": {"type": "literal", "value": "Mixture - A substance consisting of two or more substances mixed together."},
+        "assay_target": {"type": "uri", "value": "http://www.ebi.ac.uk/efo/EFO_0022978"},
+        "assay_target_label": {"type": "literal", "value": "metabolomic profiling by mass spectrometer - An assay where metabolites are analysed using mass spectrometry."},
+        "protocol": {"type": "uri", "value": "https://link.springer.com/article/10.1186/s40694-023-00170-1"},
+        "storage": {"type": "uri", "value": "http://purl.obolibrary.org/obo/NCIT_C84327"},
+        "storage_label": {"type": "literal", "value": "Freezer - A refrigerated cabinet."},
+        "source_ref": {"type": "uri", "value": "https://w3id.org/np/RAhopzn3DGdtht4TrDCwryip0hrjrungZMy_8EkAlinnU/microorganism"},
+        "comment": {"type": "literal", "value": "Crude extract obtained from Anthostomella pinea F5 in MEB."}
+      }
+    ]
+  }
+}

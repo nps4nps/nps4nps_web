@@ -13,10 +13,14 @@ from app.services.formatting_services import (
 def test_parse_iso_coor_success():
     lat, long, alt = parse_iso_coordinates("+46.575707+14.395198+740")
     assert lat == 46.575707
+    assert long == 14.395198
+    assert alt == 740.0
 
 
 def test_parse_iso_coor_no_alt_success():
     lat, long, alt = parse_iso_coordinates("+46.575707+14.395198")
+    assert lat == 46.575707
+    assert long == 14.395198
     assert alt is None
 
 

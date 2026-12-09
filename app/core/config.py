@@ -1,4 +1,5 @@
 import logging
+import os
 import pathlib
 import re
 from pathlib import Path
@@ -8,31 +9,53 @@ from pydantic_settings import BaseSettings
 
 logger = logging.getLogger(__name__)
 
+_APP_DIR = Path(__file__).resolve().parent.parent
+_REPO_ROOT = _APP_DIR.parent
+
+
+def _default_data_dir() -> Path:
+    """Use Docker /data volume when writable, else repo-local .local_data."""
+    docker_data = Path("/data")
+    if docker_data.exists() and os.access(docker_data, os.W_OK):
+        return docker_data
+    return _REPO_ROOT / ".local_data"
+
 
 class Settings(BaseSettings):
-    """Set up centralized configuration
+    """Set up centralized configuration.
 
     Attributes:
-        secret: secret key to sign HMAC
-        geonames_username: username to query API
+        secret: Secret key to sign HMAC.
+        geonames_username: Optional GeoNames username to query API.
+        static_dir: Path to static assets and Jinja2 templates.
+        sparql_dir: Path to standalone SPARQL .rq query files.
+        data_dir: Directory for SQLite database and cached artifacts.
+        nanopub_db_path: Optional override path for the SQLite nanopub DB.
+        nanopub_endpoint: Default SPARQL endpoint URL.
+        redis_host: Redis hostname for Celery/cache.
+        redis_port: Redis port for Celery/cache.
     """
 
     secret: str = "dev"
-    static_dir: Path = Field(default_factory=lambda: Path("/app/app/static"))
+    static_dir: Path = Field(default_factory=lambda: _APP_DIR / "static")
+    sparql_dir: Path = Field(default_factory=lambda: _REPO_ROOT / "sparql")
+    data_dir: Path = Field(default_factory=_default_data_dir)
+    nanopub_db_path: Path | None = None
+    nanopub_endpoint: str = "https://query.nanopub.univie.ac.at/repo/full"
     geonames_username: str | None = None
+    redis_host: str = "redis"
+    redis_port: int = 6379
 
     @model_validator(mode="after")
     def check_secret(self):
         if self.secret == "dev":
-            logger.error("Error: Secret key not set - do not use in production!")
+            logger.warning("Secret key not set - do not use in production!")
         return self
 
     @model_validator(mode="after")
     def check_geonames(self):
         if not self.geonames_username:
-            logger.error(
-                "Warning: GeoNames username not set - will not perform API lookup!"
-            )
+            logger.warning("GeoNames username not set - GeoNames API lookup disabled.")
         return self
 
     @property
@@ -45,11 +68,11 @@ class Settings(BaseSettings):
 
     @property
     def broker_url(self) -> str:
-        return "redis://redis:6379/0"
+        return f"redis://{self.redis_host}:{self.redis_port}/0"
 
     @property
     def backend_url(self) -> str:
-        return "redis://redis:6379/1"
+        return f"redis://{self.redis_host}:{self.redis_port}/1"
 
     @property
     def task_time_limit(self) -> int:
@@ -69,12 +92,12 @@ class Settings(BaseSettings):
     @property
     def nanopublication_endpoint(self) -> str:
         """URL to send SPARQL query to"""
-        return "https://query.nanopub.univie.ac.at/repo/full"
+        return self.nanopub_endpoint
 
     @property
     def request_timeout(self) -> int:
         """Max time in seconds to wait for an API call"""
-        return 10
+        return 20
 
     @property
     def coordinates_re(self) -> re.Pattern:
@@ -89,9 +112,16 @@ class Settings(BaseSettings):
         return 1800
 
     @property
+    def db_path(self) -> pathlib.Path:
+        """Path to local SQLite nanopublication store"""
+        if self.nanopub_db_path is not None:
+            return self.nanopub_db_path
+        return self.data_dir / "nanopubs.sqlite3"
+
+    @property
     def map_dir(self) -> pathlib.Path:
         """Location of stored default maps"""
-        return Path("/data/maps")
+        return self.data_dir / "maps"
 
     @property
     def dflt_sample_map_name(self) -> str:
@@ -101,7 +131,7 @@ class Settings(BaseSettings):
     @property
     def smpl_intntn_dir(self) -> pathlib.Path:
         """Location of stored default sampling intention file"""
-        return Path("/data/smpl_intntn")
+        return self.data_dir / "smpl_intntn"
 
     @property
     def dflt_smpl_intntn_file(self) -> str:

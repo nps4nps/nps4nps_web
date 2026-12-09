@@ -1,17 +1,16 @@
 {% extends "base.html" %}
 
-{% block title %}Sampling Map | NPs4NPs{% endblock %}
+{% block title %}Sampling Map — NPs4NPs{% endblock %}
 
 {% block content %}
 
-<!-- Page header -->
 <section class="subpage-hero">
     <div class="container">
-        <span class="eyebrow">Visual exploration</span>
-        <h1>Sampling activities map</h1>
-        <p class="lead">
-            Explore the geographical distribution of sampling activities
-            documented in our Nanopublications knowledge graph.
+        <span class="eyebrow"><span class="eyebrow-dot"></span> SPARQL-RESTRICTED EXPLORATION</span>
+        <h1 class="subpage-title mt-3">Sampling activities <span>map</span></h1>
+        <p class="subpage-lead">
+            Explore georeferenced sampling records published strictly via the NPs4NPs Sample
+            Collection nanopublication template, excluding retracted, superseded, and draft entries.
         </p>
     </div>
 </section>
@@ -23,63 +22,118 @@
 
         <div class="map-toolbar">
             <div>
-                <h3>Your sampling map</h3>
-                <p>Explore the results of your sampling query.</p>
+                <h3>Live sampling map</h3>
+                <p class="text-muted mb-0">Results from your on-demand SPARQL query.</p>
             </div>
-
             <div class="map-actions">
-                <a href="{{ url_for('get_map_sample') }}"
-                   class="btn btn-primary">
-                    <i class="bi bi-arrow-clockwise me-2"></i>Refresh map
+                <a href="{{ url_for('get_default_map_sample') }}" class="btn btn-outline-secondary">
+                    Back to synced map
                 </a>
-
-                <a href="/sampling/{{ job_id }}/download"
-                   class="btn btn-outline-primary">
+                <a href="/sampling/{{ job_id }}/download" class="btn btn-outline-primary">
                     <i class="bi bi-download me-2"></i>Download CSV
                 </a>
             </div>
         </div>
 
         <div class="sampling-map-container">
-            <iframe
-                src="/sampling/{{ job_id }}/document"
-                title="Sampling map"
-                loading="lazy">
-            </iframe>
+            <iframe src="/sampling/{{ job_id }}/document" title="Sampling map" loading="lazy"></iframe>
         </div>
 
-        {% elif data %}
+        {% else %}
 
-        <div class="map-toolbar">
-            <div>
-                <h3>Default sampling map</h3>
-                <p>
-                    This map is automatically updated every 30 minutes.
-                    The displayed view needs to be manually refreshed
-                    to show the latest data.
-                </p>
-                <small class="text-muted">
-                    Last query: {{ data }}
-                </small>
+        <div class="map-toolbar flex-column align-items-stretch">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h3 class="mb-0">NPs4NPs Sample Registry Map</h3>
+                        <span class="badge rounded-pill text-bg-success" id="map-count-badge">
+                            Showing {{ shown_count }} of {{ total_count }} samples
+                        </span>
+                    </div>
+                    <small class="text-muted">
+                        Source: Nanopublications via SPARQL &middot; Last sync: {{ data }}
+                    </small>
+                </div>
+
+                <div class="map-actions">
+                    <a href="{{ download_url }}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-download me-1"></i>Download CSV
+                    </a>
+                    <a href="{{ url_for('use_cases_explorer') }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-diagram-3 me-1"></i>Use-case explorer
+                    </a>
+                </div>
             </div>
 
-            <div class="map-actions">
-                <a href="{{ url_for('get_map_sample') }}"
-                   class="btn btn-primary">
-                    <i class="bi bi-arrow-clockwise me-2"></i>Refresh map
-                </a>
+            <form method="get" action="{{ url_for('get_default_map_sample') }}" class="row g-2 align-items-end pt-3 border-top">
+                <div class="col-md-4">
+                    <label for="filter-ecosystem" class="form-label small fw-semibold mb-1">Biome / Ecosystem</label>
+                    <select id="filter-ecosystem" name="ecosystem" class="form-select form-select-sm">
+                        <option value="">All biomes ({{ total_count }})</option>
+                        {% for eco in filter_options.ecosystems %}
+                        <option value="{{ eco.ecosystem_uri }}" {% if active_filters.ecosystem == eco.ecosystem_uri %}selected{% endif %}>
+                            {{ eco.ecosystem_label }} ({{ eco.cnt }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
 
-                <a href="/sampling/default/download"
-                   class="btn btn-outline-primary">
-                    <i class="bi bi-download me-2"></i>Download CSV
-                </a>
-            </div>
+                <div class="col-6 col-md-2">
+                    <label for="filter-year-min" class="form-label small fw-semibold mb-1">Year from</label>
+                    <select id="filter-year-min" name="year_min" class="form-select form-select-sm">
+                        <option value="">Any</option>
+                        {% for y in filter_options.years %}
+                        <option value="{{ y }}" {% if active_filters.year_min == y %}selected{% endif %}>{{ y }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-6 col-md-2">
+                    <label for="filter-year-max" class="form-label small fw-semibold mb-1">Year to</label>
+                    <select id="filter-year-max" name="year_max" class="form-select form-select-sm">
+                        <option value="">Any</option>
+                        {% for y in filter_options.years %}
+                        <option value="{{ y }}" {% if active_filters.year_max == y %}selected{% endif %}>{{ y }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label for="filter-orcid" class="form-label small fw-semibold mb-1">Contributor (ORCID)</label>
+                    <select id="filter-orcid" name="orcid" class="form-select form-select-sm">
+                        <option value="">All contributors</option>
+                        {% for c in filter_options.creators %}
+                        <option value="{{ c.creator_orcid }}" {% if active_filters.orcid == c.creator_orcid %}selected{% endif %}>
+                            {{ c.creator_name or c.creator_orcid }} ({{ c.cnt }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-check mt-1">
+                        <input class="form-check-input" type="checkbox" value="true" id="filter-downstream" name="has_downstream" {% if active_filters.has_downstream %}checked{% endif %}>
+                        <label class="form-check-label small" for="filter-downstream">
+                            Only samples linked to intentions, isolated strains, or dereplicated compounds
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-md-6 d-flex justify-content-md-end gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="bi bi-funnel me-1"></i>Apply filters
+                    </button>
+                    <a href="{{ url_for('get_default_map_sample') }}" class="btn btn-outline-secondary btn-sm">
+                        Reset
+                    </a>
+                </div>
+            </form>
         </div>
 
         <div class="sampling-map-container">
             <iframe
-                src="/sampling/default/document"
-                title="Default sampling map"
+                src="{{ iframe_url }}"
+                title="SPARQL-restricted NPs4NPs sampling map"
                 loading="lazy">
             </iframe>
         </div>
@@ -96,7 +150,7 @@
                             aria-expanded="false"
                             aria-controls="sparqlCollapse">
                         <i class="bi bi-code-slash me-2"></i>
-                        Show SPARQL query
+                        Show parameterized SPARQL query (sparql/samples.rq)
                     </button>
                 </h2>
 
@@ -106,25 +160,24 @@
                      data-bs-parent="#sparqlAccordion">
 
                     <div class="accordion-body">
-
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <small class="text-muted">SPARQL query</small>
-
-                            <button class="btn btn-sm btn-outline-secondary"
-                                    type="button"
-                                    onclick="copySparqlQuery()">
-                                <i class="bi bi-clipboard me-1"></i>
-                                Copy query
-                            </button>
+                        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                            <small class="text-muted">Endpoint: {{ endpoint or "https://query.nanopub.univie.ac.at/repo/full" }}</small>
+                            <div class="d-flex gap-2">
+                                {% if yasgui_url %}
+                                <a href="{{ yasgui_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-box-arrow-up-right me-1"></i>Run in YASGUI
+                                </a>
+                                {% endif %}
+                                <button class="btn btn-sm btn-outline-secondary"
+                                        type="button"
+                                        onclick="copySparqlQuery()">
+                                    <i class="bi bi-clipboard me-1"></i>Copy query
+                                </button>
+                            </div>
                         </div>
 
                         <pre class="sparql-code"><code id="sparqlQuery">{{ query }}</code></pre>
-
-                        <div id="copyFeedback"
-                             class="small text-success mt-2"
-                             aria-live="polite">
-                        </div>
-
+                        <div id="copyFeedback" class="small text-success mt-2" aria-live="polite"></div>
                     </div>
                 </div>
             </div>
@@ -137,7 +190,6 @@
 async function copySparqlQuery() {
     const query = document.getElementById("sparqlQuery").textContent;
     const feedback = document.getElementById("copyFeedback");
-
     try {
         await navigator.clipboard.writeText(query);
         feedback.textContent = "Query copied to clipboard!";

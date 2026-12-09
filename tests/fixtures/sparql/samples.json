@@ -1,0 +1,108 @@
+{
+  "head": {
+    "vars": [
+      "np", "sample", "supersedes", "label", "created", "creator",
+      "creator_name", "attributed_to", "template", "timepoint", "coordinates",
+      "ecosystem", "ecosystem_label", "material", "material_label",
+      "sample_id", "purpose", "purpose_label", "relates_to", "comment"
+    ]
+  },
+  "results": {
+    "bindings": [
+      {
+        "np": {"type": "uri", "value": "https://w3id.org/np/RAF6ZmDM9XiruA835ncvbR_RiYgl6nJYmH5webooWDTHI"},
+        "sample": {"type": "uri", "value": "https://w3id.org/np/RAF6ZmDM9XiruA835ncvbR_RiYgl6nJYmH5webooWDTHI/sample"},
+        "label": {"type": "literal", "value": "Sampling from polar desert ecosystem"},
+        "created": {"type": "literal", "value": "2026-12-06T12:40:07.371Z"},
+        "creator": {"type": "uri", "value": "https://orcid.org/0000-0003-3384-5328"},
+        "creator_name": {"type": "literal", "value": "Stanislava Kralova"},
+        "attributed_to": {"type": "uri", "value": "https://orcid.org/0000-0003-3384-5328"},
+        "template": {"type": "uri", "value": "https://w3id.org/np/RACvwnJxz7_lnLscj9-HQEYMeeF4P_ty-MXy_9v9PHMFA/template"},
+        "timepoint": {"type": "literal", "value": "2022-02-23T18:20:22Z"},
+        "coordinates": {"type": "literal", "value": "-63.842773-57.879135+119"},
+        "ecosystem": {"type": "uri", "value": "http://purl.obolibrary.org/obo/ENVO_01001904"},
+        "ecosystem_label": {"type": "literal", "value": "polar desert ecosystem - A desert ecosystem subject to polar conditions."},
+        "material": {"type": "uri", "value": "http://purl.obolibrary.org/obo/BTO_0003809"},
+        "material_label": {"type": "literal", "value": "soil - The upper layer of earth."},
+        "sample_id": {"type": "literal", "value": "ANT-2022-AF#312"},
+        "purpose": {"type": "uri", "value": "http://id.nlm.nih.gov/mesh/D001431"},
+        "purpose_label": {"type": "literal", "value": "Bacteriological Techniques - Techniques used in studying bacteria."},
+        "comment": {"type": "literal", "value": "Cultivation of Antarctic bacteria."}
+      },
+      {
+        "np": {"type": "uri", "value": "https://w3id.org/np/RAu4WpTDIx9WIM6EPsEa_pnieIOFo_ZPAnrhkHMYBHtK8"},
+        "sample": {"type": "uri", "value": "https://w3id.org/np/RAu4WpTDIx9WIM6EPsEa_pnieIOFo_ZPAnrhkHMYBHtK8/sample"},
+        "label": {"type": "literal", "value": "Sampling from wetland ecosystem with sample ID ff13255f-a6a9-439c-a33e-10a90647791f"},
+        "created": {"type": "literal", "value": "2026-12-08T12:57:48.675Z"},
+        "creator": {"type": "uri", "value": "https://orcid.org/0000-0002-8038-3317"},
+        "creator_name": {"type": "literal", "value": "Ludek Sehnal"},
+        "template": {"type": "uri", "value": "https://w3id.org/np/RA5DdX2HpnRCC4F9KGJzNZEV0uqsTMNlNW55R9OVS_Zhw/template"},
+        "timepoint": {"type": "literal", "value": "2015-02-07T14:00:00Z"},
+        "coordinates": {"type": "literal", "value": "-63.8033-57.8409"},
+        "ecosystem": {"type": "uri", "value": "http://purl.obolibrary.org/obo/ENVO_01001209"},
+        "ecosystem_label": {"type": "literal", "value": "wetland ecosystem - A terrestrial ecosystem inundated by water."},
+        "material": {"type": "uri", "value": "http://purl.obolibrary.org/obo/ENVO_01000008"},
+        "material_label": {"type": "literal", "value": "microbial mat - A multi-layered sheet of micro-organisms."},
+        "sample_id": {"type": "literal", "value": "ff13255f-a6a9-439c-a33e-10a90647791f"}
+      },
+      {
+        "np": {"type": "uri", "value": "https://w3id.org/np/RAv9ircOO_ULuxgeZ5FgM8QQRFwdgwaYg0oKQlYwl4Z1w"},
+        "sample": {"type": "uri", "value": "https://w3id.org/np/RAv9ircOO_ULuxgeZ5FgM8QQRFwdgwaYg0oKQlYwl4Z1w/sample"},
+        "label": {"type": "literal", "value": "Sampling from pond with sample ID 2aa45652-967b-41e9-b632-a020963d794f"},
+        "created": {"type": "literal", "value": "2026-12-08T13:01:51.175Z"},
+        "creator": {"type": "uri", "value": "https://orcid.org/0000-0002-8038-3317"},
+        "creator_name": {"type": "literal", "value": "Ludek Sehnal"},
+        "template": {"type": "uri", "value": "https://w3id.org/np/RA5DdX2HpnRCC4F9KGJzNZEV0uqsTMNlNW55R9OVS_Zhw/template"},
+        "timepoint": {"type": "literal", "value": "2015-02-09T12:30:00Z"},
+        "coordinates": {"type": "literal", "value": "-63.8268-57.8419"},
+        "ecosystem": {"type": "uri", "value": "http://purl.obolibrary.org/obo/ENVO_00000033"},
+        "ecosystem_label": {"type": "literal", "value": "pond - A body of water smaller than a lake."},
+        "material": {"type": "uri", "value": "http://purl.obolibrary.org/obo/ENVO_01000008"},
+        "material_label": {"type": "literal", "value": "microbial mat - A multi-layered sheet of micro-organisms."},
+        "sample_id": {"type": "literal", "value": "2aa45652-967b-41e9-b632-a020963d794f"}
+      },
+      {
+        "np": {"type": "uri", "value": "https://w3id.org/np/RA3nbGfSCtXe2M8XShBP78meotyewL0MNXRq7eaHM4u3E"},
+        "sample": {"type": "uri", "value": "https://w3id.org/np/RA3nbGfSCtXe2M8XShBP78meotyewL0MNXRq7eaHM4u3E/sample"},
+        "label": {"type": "literal", "value": "Sampling from village biome"},
+        "created": {"type": "literal", "value": "2026-11-28T10:15:00Z"},
+        "creator": {"type": "uri", "value": "https://orcid.org/0009-0008-9871-6504"},
+        "creator_name": {"type": "literal", "value": "Tanja Gesslbauer"},
+        "template": {"type": "uri", "value": "https://w3id.org/np/RA-Wg5XbWgFuiTP5bF66gUSIuBpjcjQhOM01wCHSB5ZBE/template"},
+        "timepoint": {"type": "literal", "value": "2026-07-15T12:00:00Z"},
+        "coordinates": {"type": "literal", "value": "+46.857222+12.860833+1200"},
+        "ecosystem": {"type": "uri", "value": "http://purl.obolibrary.org/obo/ENVO_01000249"},
+        "ecosystem_label": {"type": "literal", "value": "village biome - An anthropogenic terrestrial biome."},
+        "material": {"type": "uri", "value": "http://purl.obolibrary.org/obo/ENVO_00001998"},
+        "material_label": {"type": "literal", "value": "soil - Upper layer of earth."},
+        "sample_id": {"type": "literal", "value": "9dc101dc-4b6e-4fa6-8c9e-bae94ac1410d"},
+        "relates_to": {"type": "uri", "value": "https://w3id.org/np/RAvH2rXEFF9PbkFrzfoMAnYoSdQ1sx_09h6uoXzQLSGsQ/association"}
+      },
+      {
+        "np": {"type": "uri", "value": "https://w3id.org/np/RAznrVi1eo0eoLCZbBz1wLgJUeH2MS0pBXXas76Ib_K7s"},
+        "sample": {"type": "uri", "value": "https://w3id.org/np/RAznrVi1eo0eoLCZbBz1wLgJUeH2MS0pBXXas76Ib_K7s/sample"},
+        "label": {"type": "literal", "value": "Sampling from freshwater wetland ecosystem"},
+        "created": {"type": "literal", "value": "2026-12-08T13:13:15.444Z"},
+        "creator": {"type": "uri", "value": "https://orcid.org/0000-0003-4819-2251"},
+        "creator_name": {"type": "literal", "value": "Riccardo Iacovelli"},
+        "attributed_to": {"type": "uri", "value": "https://orcid.org/0000-0003-4819-2251"},
+        "template": {"type": "uri", "value": "https://w3id.org/np/RA5DdX2HpnRCC4F9KGJzNZEV0uqsTMNlNW55R9OVS_Zhw/template"},
+        "timepoint": {"type": "literal", "value": "2021-03-01T00:00:00Z"},
+        "coordinates": {"type": "literal", "value": "+47.483392-117.553087"},
+        "ecosystem": {"type": "uri", "value": "http://purl.obolibrary.org/obo/ENVO_00000243"},
+        "ecosystem_label": {"type": "literal", "value": "freshwater wetland ecosystem - A wetland inundated with fresh water."},
+        "material": {"type": "uri", "value": "http://purl.obolibrary.org/obo/ENVO_03600084"},
+        "material_label": {"type": "literal", "value": "lichen material - An organic material derived from lichen mats."}
+      },
+      {
+        "np": {"type": "uri", "value": "https://w3id.org/np/RA_BAD_COORDS_SAMPLE"},
+        "sample": {"type": "uri", "value": "https://w3id.org/np/RA_BAD_COORDS_SAMPLE/sample"},
+        "label": {"type": "literal", "value": "Malformed coordinate sample"},
+        "created": {"type": "literal", "value": "2026-12-01T00:00:00Z"},
+        "creator": {"type": "uri", "value": "https://orcid.org/0000-0001-6534-6609"},
+        "timepoint": {"type": "literal", "value": "2026-01-01T00:00:00Z"},
+        "coordinates": {"type": "literal", "value": "invalid-coords"}
+      }
+    ]
+  }
+}
