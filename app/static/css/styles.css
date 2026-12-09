@@ -974,3 +974,159 @@ a { text-decoration: none; }
         padding: 2rem 1.25rem;
     }
 }
+
+/* =========================================
+   USE-CASE & DEREPLICATED NPS EXPLORER
+   ========================================= */
+
+.kpi-tile {
+    display: flex;
+    flex-direction: column;
+    padding: 0.9rem 1rem;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 0.85rem;
+}
+
+.kpi-value {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--green);
+    line-height: 1.15;
+}
+
+.kpi-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 0.25rem;
+}
+
+.explorer-tabs .nav-link {
+    color: var(--ink);
+    border: 1px solid var(--line);
+    background: #ffffff;
+    margin-right: 0.4rem;
+    border-radius: 999px;
+    padding: 0.45rem 1rem !important;
+    font-size: 0.88rem;
+}
+
+.explorer-tabs .nav-link.active {
+    background: var(--green);
+    border-color: var(--green);
+    color: #ffffff;
+}
+
+.case-study-card {
+    padding: 2rem;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+}
+
+.chain-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0.65rem;
+}
+
+.chain-node {
+    flex: 1 1 180px;
+    display: flex;
+    flex-direction: column;
+    padding: 0.95rem 1rem;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 0.85rem;
+}
+
+.chain-node-gap {
+    background: #fff8eb;
+    border-color: #f0d7a3;
+}
+
+.chain-stage {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--green);
+    text-transform: uppercase;
+}
+
+.chain-badge {
+    display: inline-block;
+    align-self: flex-start;
+    margin: 0.35rem 0;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--mint);
+    color: var(--green-dark);
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.chain-title {
+    font-size: 0.92rem;
+    color: var(--ink);
+    line-height: 1.3;
+}
+
+.chain-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+}
+
+.chain-links {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.chain-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--green);
+    font-size: 1.2rem;
+    padding: 0 0.15rem;
+}
+
+.compound-mini-card {
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 0.85rem;
+    overflow: hidden;
+}
+
+.compound-thumb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 150px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--line);
+    padding: 0.5rem;
+}
+
+.compound-thumb img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.sparql-code {
+    max-height: 420px;
+    overflow: auto;
+    padding: 1rem;
+    background: #f6f8f5;
+    border: 1px solid var(--line);
+    border-radius: 0.65rem;
+    font-size: 0.8rem;
+}

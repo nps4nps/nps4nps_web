@@ -1,0 +1,485 @@
+{% extends "base.html" %}
+
+{% block title %}Use-Case & Dereplicated NPs Explorer — NPs4NPs{% endblock %}
+{% block meta_description %}Explore linked NPs4NPs discovery chains and dereplicated natural products populated strictly from Nanopublications.{% endblock %}
+
+{% block content %}
+
+<section class="subpage-hero">
+    <div class="container">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> LINKED DISCOVERY WORKFLOWS</span>
+        <h1 class="subpage-title mt-3">Use-case &amp; dereplicated <span>natural products</span></h1>
+        <p class="subpage-lead">
+            Explore real natural product discovery chains connecting declared sampling campaigns,
+            georeferenced samples, microbial isolates, extracts, and dereplicated metabolites
+            directly from signed NPs4NPs nanopublications.
+        </p>
+
+        <div class="row g-2 mt-4">
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="kpi-tile">
+                    <span class="kpi-value">{{ kpis.intentions }}</span>
+                    <span class="kpi-label">Intentions</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="kpi-tile">
+                    <span class="kpi-value">{{ kpis.samples }}</span>
+                    <span class="kpi-label">Samples</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="kpi-tile">
+                    <span class="kpi-value">{{ kpis.microorganisms }}</span>
+                    <span class="kpi-label">Strains</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="kpi-tile">
+                    <span class="kpi-value">{{ kpis.extracts }}</span>
+                    <span class="kpi-label">Extracts</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="kpi-tile">
+                    <span class="kpi-value">{{ kpis.dereplications }}</span>
+                    <span class="kpi-label">Dereplications</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="kpi-tile">
+                    <span class="kpi-value">{{ kpis.distinct_compounds }}</span>
+                    <span class="kpi-label">Compounds</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="docs-section">
+    <div class="container">
+
+        {% if not has_data %}
+        <div class="alert alert-warning border">
+            <h3 class="h6 fw-bold mb-1">Local Nanopublication database not synced yet</h3>
+            <p class="mb-0 small">
+                Run <code>uv run sync-nanopubs</code> to populate the SQLite database strictly from the
+                Nanopub SPARQL endpoint. No static fallback records are displayed.
+            </p>
+        </div>
+        {% else %}
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <ul class="nav nav-pills explorer-tabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link {% if active_tab == 'cases' %}active{% endif %}"
+                       href="{{ url_for('use_cases_explorer') }}?tab=cases">
+                        <i class="bi bi-diagram-3 me-1"></i>Case studies ({{ cases|length }})
+                    </a>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link {% if active_tab == 'compounds' %}active{% endif %}"
+                       href="{{ url_for('use_cases_explorer') }}?tab=compounds">
+                        <i class="bi bi-hexagon me-1"></i>Dereplicated compounds ({{ kpis.dereplications }})
+                    </a>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link {% if active_tab == 'producers' %}active{% endif %}"
+                       href="{{ url_for('use_cases_explorer') }}?tab=producers">
+                        <i class="bi bi-bug me-1"></i>Strains &amp; extracts ({{ kpis.microorganisms + kpis.extracts }})
+                    </a>
+                </li>
+            </ul>
+
+            <div class="d-flex gap-2 align-items-center">
+                <small class="text-muted">Synced: {{ kpis.synced_at or "—" }}</small>
+                <a href="{{ url_for('use_cases_export_csv') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-download me-1"></i>Export CSV
+                </a>
+            </div>
+        </div>
+
+        {% if active_tab == "cases" %}
+            {% if not cases %}
+            <div class="alert alert-light border">
+                No linked use-case nanopublications found in the current database.
+            </div>
+            {% else %}
+            <div class="d-flex flex-column gap-4">
+                {% for case in cases %}
+                <article class="case-study-card" id="{{ case.id }}">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                        <div>
+                            <span class="section-kicker">{{ case.kicker }}</span>
+                            <h2 class="h4 fw-bold mt-1 mb-2">{{ case.title }}</h2>
+                            <p class="text-muted mb-2">{{ case.summary }}</p>
+                            <div class="d-flex flex-wrap gap-3 small text-muted">
+                                <span><i class="bi bi-person me-1"></i>{{ case.contributor }}</span>
+                                {% if case.doi %}
+                                <span>
+                                    <i class="bi bi-journal-text me-1"></i>
+                                    <a href="{{ case.doi }}" target="_blank" rel="noopener">{{ case.doi }}</a>
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <span class="badge rounded-pill text-bg-light border">
+                            {{ case.dereplications|length }} dereplication(s)
+                        </span>
+                    </div>
+
+                    <div class="chain-flow">
+                        {% for step in case.chain_steps %}
+                        <div class="chain-node {% if step.status == 'gap' %}chain-node-gap{% endif %}">
+                            <span class="chain-stage">{{ step.stage }}</span>
+                            <span class="chain-badge">{{ step.badge }}</span>
+                            <strong class="chain-title">{{ step.title }}</strong>
+                            <small class="chain-sub">{{ step.subtitle }}</small>
+                            <div class="chain-links mt-auto pt-2">
+                                {% if step.entity_uri %}
+                                <a href="{{ url_for('use_case_entity_detail') }}?uri={{ step.entity_uri|urlencode }}" class="small fw-semibold">
+                                    Inspect &rarr;
+                                </a>
+                                {% endif %}
+                                {% if step.nanopub_uri %}
+                                <a href="{{ step.nanopub_uri }}" target="_blank" rel="noopener" class="small text-muted">
+                                    Nanopub &#8599;
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if not loop.last %}
+                        <div class="chain-arrow" aria-hidden="true"><i class="bi bi-arrow-right"></i></div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    {% if case.dereplications %}
+                    <h3 class="h6 fw-bold mt-4 mb-3">Dereplicated natural products ({{ case.dereplications|length }})</h3>
+                    <div class="row g-3">
+                        {% for d in case.dereplications %}
+                        <div class="col-sm-6 col-lg-4">
+                            <div class="compound-mini-card h-100">
+                                <div class="compound-thumb">
+                                    {% if d.structure_image_url %}
+                                    <img src="{{ d.structure_image_url }}" alt="2D structure of {{ d.compound_display_name }}" loading="lazy">
+                                    {% else %}
+                                    <span class="text-muted small"><i class="bi bi-hexagon me-1"></i>No 2D depiction</span>
+                                    {% endif %}
+                                </div>
+                                <div class="p-3 d-flex flex-column flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                        <a href="{{ url_for('use_case_entity_detail') }}?uri={{ (d.compound_iri or d.nanopub_uri)|urlencode }}" class="fw-bold text-decoration-none">
+                                            {{ d.compound_display_name }}
+                                        </a>
+                                        {% if d.msi_level %}
+                                        <span class="badge text-bg-success">{{ d.msi_level }}</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="small text-muted mb-2">
+                                        {% if d.chebi_id %}ChEBI:{{ d.chebi_id }}{% elif d.wikidata_id %}Wikidata:{{ d.wikidata_id }}{% endif %}
+                                        {% if d.pubchem_cid %} &middot; PubChem:{{ d.pubchem_cid }}{% endif %}
+                                    </div>
+                                    {% if d.evidences %}
+                                    <div class="small mb-2">
+                                        {% for ev in d.evidences %}
+                                        <span class="badge text-bg-light border me-1 mb-1">{{ ev.label or ev.type_uri }}</span>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                    <div class="mt-auto pt-2 border-top d-flex justify-content-between small">
+                                        <a href="{{ d.nanopub_uri }}" target="_blank" rel="noopener">Nanopub &#8599;</a>
+                                        <a href="{{ url_for('use_case_entity_detail') }}?uri={{ d.nanopub_uri|urlencode }}">Record detail &rarr;</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if case.gaps %}
+                    <div class="approval-note mt-4">
+                        <i class="bi bi-info-circle"></i>
+                        <div>
+                            <strong>Registry coverage notes:</strong>
+                            <ul class="mb-0 ps-3 mt-1">
+                                {% for g in case.gaps %}
+                                <li>{{ g }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+        {% elif active_tab == "compounds" %}
+            <form method="get" action="{{ url_for('use_cases_explorer') }}" class="map-toolbar mb-4">
+                <input type="hidden" name="tab" value="compounds">
+                <div class="row g-2 w-100 align-items-end">
+                    <div class="col-md-5">
+                        <label for="compound-q" class="form-label small fw-semibold mb-1">Search compound, taxon, DOI, or ORCID</label>
+                        <input id="compound-q" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="e.g. kineochelin, retinoic, Actinokineospora">
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <label for="compound-msi" class="form-label small fw-semibold mb-1">MSI confidence</label>
+                        <select id="compound-msi" name="msi" class="form-select form-select-sm">
+                            <option value="">All levels</option>
+                            {% for lvl in ["MSI level 0", "MSI level 1", "MSI level 2", "MSI level 3"] %}
+                            <option value="{{ lvl }}" {% if msi == lvl %}selected{% endif %}>{{ lvl }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label for="compound-source" class="form-label small fw-semibold mb-1">Source type</label>
+                        <select id="compound-source" name="source_kind" class="form-select form-select-sm">
+                            <option value="">All sources</option>
+                            <option value="strain" {% if source_kind == 'strain' %}selected{% endif %}>Microbial strain / extract</option>
+                            <option value="environmental" {% if source_kind == 'environmental' %}selected{% endif %}>Environmental sample / community</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+                        <a href="{{ url_for('use_cases_explorer') }}?tab=compounds" class="btn btn-outline-secondary btn-sm">Reset</a>
+                    </div>
+                </div>
+            </form>
+
+            {% if not compounds %}
+            <div class="alert alert-light border">
+                No dereplication nanopublications match the active filters.
+            </div>
+            {% else %}
+            <div class="row g-4">
+                {% for d in compounds %}
+                <div class="col-md-6 col-lg-4">
+                    <article class="compound-mini-card h-100">
+                        <div class="compound-thumb">
+                            {% if d.structure_image_url %}
+                            <img src="{{ d.structure_image_url }}" alt="Structure of {{ d.compound_display_name }}" loading="lazy">
+                            {% else %}
+                            <span class="text-muted small"><i class="bi bi-hexagon me-1"></i>No 2D structure image</span>
+                            {% endif %}
+                        </div>
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                <h3 class="h6 fw-bold mb-0">
+                                    <a href="{{ url_for('use_case_entity_detail') }}?uri={{ (d.compound_iri or d.nanopub_uri)|urlencode }}" class="text-decoration-none">
+                                        {{ d.compound_display_name }}
+                                    </a>
+                                </h3>
+                                {% if d.msi_level %}
+                                <span class="badge text-bg-success">{{ d.msi_level }}</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="small text-muted mb-2">
+                                {% if d.taxon_uri %}
+                                Producer:
+                                <a href="{{ url_for('use_case_entity_detail') }}?uri={{ d.taxon_uri|urlencode }}">
+                                    <i>{{ d.taxon_label or d.taxon_uri }}</i>
+                                </a>
+                                {% elif d.source_type_label %}
+                                Source: {{ d.source_type_label }}
+                                {% endif %}
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-1 mb-2">
+                                {% if d.chebi_id %}
+                                <a href="{{ d.compound_iri }}" target="_blank" rel="noopener" class="badge text-bg-light border text-decoration-none">ChEBI:{{ d.chebi_id }}</a>
+                                {% elif d.wikidata_id %}
+                                <a href="{{ d.compound_iri }}" target="_blank" rel="noopener" class="badge text-bg-light border text-decoration-none">Wikidata:{{ d.wikidata_id }}</a>
+                                {% endif %}
+                                {% if d.pubchem_url %}
+                                <a href="{{ d.pubchem_url }}" target="_blank" rel="noopener" class="badge text-bg-light border text-decoration-none">PubChem &#8599;</a>
+                                {% endif %}
+                            </div>
+
+                            {% if d.source_refs %}
+                            <div class="small mb-2">
+                                <strong>Linked from:</strong>
+                                {% for ref in d.source_refs %}
+                                    {% if ref.resolved_np %}
+                                    <a href="{{ url_for('use_case_entity_detail') }}?uri={{ ref.resolved_np|urlencode }}" class="d-block">
+                                        {{ ref.kind|capitalize }}: {{ ref.resolved_label }}
+                                    </a>
+                                    {% else %}
+                                    <span class="d-block text-warning-emphasis" title="{{ ref.note }}">
+                                        Unresolved ref: {{ ref.ref_uri.split('/')[-1] }}
+                                    </span>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+
+                            {% if d.evidences %}
+                            <div class="small mb-2">
+                                {% for ev in d.evidences %}
+                                <span class="badge text-bg-light border me-1">{{ ev.label or ev.type_uri }}</span>
+                                {% if ev.collection_uri %}
+                                <a href="{{ ev.collection_uri }}" target="_blank" rel="noopener" class="small">Evidence link &#8599;</a>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+
+                            <div class="mt-auto pt-2 border-top small d-flex justify-content-between flex-wrap gap-2">
+                                <span>
+                                    {% if d.creator_orcid_uri %}
+                                    <a href="{{ d.creator_orcid_uri }}" target="_blank" rel="noopener">{{ d.creator_name or d.creator_orcid }}</a>
+                                    {% endif %}
+                                </span>
+                                <span class="d-flex gap-2">
+                                    <a href="{{ d.nanopub_uri }}" target="_blank" rel="noopener">Nanopub &#8599;</a>
+                                    <a href="{{ url_for('use_case_entity_detail') }}?uri={{ d.nanopub_uri|urlencode }}">Provenance &rarr;</a>
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+        {% elif active_tab == "producers" %}
+            <h2 class="h5 fw-bold mb-3">Microorganism strains ({{ producers.strains|length }})</h2>
+            {% if producers.strains %}
+            <div class="table-responsive mb-5">
+                <table class="table table-hover align-middle bg-white border">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Strain ID</th>
+                            <th>Taxon</th>
+                            <th>Source Sample</th>
+                            <th>Dereplications</th>
+                            <th>Contributor</th>
+                            <th>Links</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in producers.strains %}
+                        <tr>
+                            <td class="fw-bold">
+                                <a href="{{ url_for('use_case_entity_detail') }}?uri={{ (s.entity_uri or s.nanopub_uri)|urlencode }}">
+                                    {{ s.strain_id or s.label }}
+                                </a>
+                            </td>
+                            <td>
+                                {% if s.taxon_uri %}
+                                <a href="{{ url_for('use_case_entity_detail') }}?uri={{ s.taxon_uri|urlencode }}">
+                                    <i>{{ s.taxon_label or s.taxon_uri }}</i>
+                                </a>
+                                {% else %}—{% endif %}
+                            </td>
+                            <td>
+                                {% if s.sample %}
+                                <a href="{{ url_for('use_case_entity_detail') }}?uri={{ s.sample.nanopub_uri|urlencode }}">
+                                    {{ s.sample.sample_id or s.sample.ecosystem_label }}
+                                </a>
+                                {% else %}—{% endif %}
+                            </td>
+                            <td>
+                                <span class="badge text-bg-light border">{{ s.dereplications|length }} compound(s)</span>
+                            </td>
+                            <td class="small">
+                                {% if s.creator_orcid_uri %}
+                                <a href="{{ s.creator_orcid_uri }}" target="_blank" rel="noopener">{{ s.creator_name or s.creator_orcid }}</a>
+                                {% else %}—{% endif %}
+                            </td>
+                            <td class="small">
+                                <a href="{{ s.nanopub_uri }}" target="_blank" rel="noopener">Nanopub &#8599;</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-light border mb-4">No microorganism strain nanopublications found.</div>
+            {% endif %}
+
+            <h2 class="h5 fw-bold mb-3">Extracts ({{ producers.extracts|length }})</h2>
+            {% if producers.extracts %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle bg-white border">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Extract ID</th>
+                            <th>Type / Assay</th>
+                            <th>Obtained From</th>
+                            <th>Dereplications</th>
+                            <th>Contributor</th>
+                            <th>Links</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in producers.extracts %}
+                        <tr>
+                            <td class="fw-bold">
+                                <a href="{{ url_for('use_case_entity_detail') }}?uri={{ (e.entity_uri or e.nanopub_uri)|urlencode }}">
+                                    {{ e.extract_id or e.label }}
+                                </a>
+                            </td>
+                            <td class="small">
+                                {{ e.extract_type_label or "Extract" }}
+                                {% if e.assay_target_label %}<br><span class="text-muted">{{ e.assay_target_label }}</span>{% endif %}
+                            </td>
+                            <td>
+                                {% if e.parent %}
+                                <a href="{{ url_for('use_case_entity_detail') }}?uri={{ e.parent.nanopub_uri|urlencode }}">
+                                    {{ e.parent.strain_id or e.parent.sample_id or e.parent.label }}
+                                </a>
+                                {% else %}—{% endif %}
+                            </td>
+                            <td><span class="badge text-bg-light border">{{ e.dereplications|length }} compound(s)</span></td>
+                            <td class="small">
+                                {% if e.creator_orcid_uri %}
+                                <a href="{{ e.creator_orcid_uri }}" target="_blank" rel="noopener">{{ e.creator_name or e.creator_orcid }}</a>
+                                {% else %}—{% endif %}
+                            </td>
+                            <td class="small">
+                                <a href="{{ e.nanopub_uri }}" target="_blank" rel="noopener">Nanopub &#8599;</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-light border">No extract nanopublications found.</div>
+            {% endif %}
+        {% endif %}
+
+        {% endif %}
+
+        <div class="accordion sparql-accordion mt-5" id="sparqlAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="sparqlHeading">
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#sparqlCollapse"
+                            aria-expanded="false"
+                            aria-controls="sparqlCollapse">
+                        <i class="bi bi-code-slash me-2"></i>
+                        Show SPARQL queries (sparql/dereplications.rq &amp; sparql/microorganisms.rq)
+                    </button>
+                </h2>
+                <div id="sparqlCollapse" class="accordion-collapse collapse" aria-labelledby="sparqlHeading" data-bs-parent="#sparqlAccordion">
+                    <div class="accordion-body">
+                        <h3 class="h6 fw-bold">sparql/dereplications.rq</h3>
+                        <pre class="sparql-code"><code>{{ derep_query }}</code></pre>
+                        <h3 class="h6 fw-bold mt-4">sparql/microorganisms.rq</h3>
+                        <pre class="sparql-code"><code>{{ micro_query }}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

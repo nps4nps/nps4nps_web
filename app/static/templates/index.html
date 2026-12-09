@@ -232,15 +232,20 @@
       </div>
       <div class="col-sm-6 col-lg-3">
         <div class="usecase-card">
-          <h3>More applications to come</h3>
+          <a href="{{ url_for('use_cases_explorer') }}">
+            <h3 class="text-body-link">Use-case &amp; dereplicated NPs explorer<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></h3>
+          </a>
           <p class="mb-2">
-            New applications and visual tools for exploring nanopublications will be added here as they become available.
+            Browse dereplicated natural products, microbial isolates, and linked
+            provenance chains directly from NPs4NPs nanopublications.
           </p>
-          <div class="application-visual">
-            <div class="application-placeholder-icon">
-              <i class="bi bi-plus-circle"></i>
+          <a href="{{ url_for('use_cases_explorer') }}">
+            <div class="application-visual">
+              <div class="application-placeholder-icon">
+                <i class="bi bi-diagram-3"></i>
+              </div>
             </div>
-          </div>
+          </a>
         </div>
       </div>
     </div>
