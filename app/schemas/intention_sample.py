@@ -1,14 +1,15 @@
 from pydantic import BaseModel
 
 from app.services.sparql_loader import SparqlFilterParams, build_sparql_query
+from app.web.params import FormBool, OptionalFormInt, OptionalFormStr
 
 
 class IntentionSample(BaseModel):
     """Builds the sampling intentions SPARQL query from standalone .rq templates."""
 
-    orcid: str | None = None
-    include_drafts: bool = False
-    limit: int | None = None
+    orcid: OptionalFormStr = None
+    include_drafts: FormBool = False
+    limit: OptionalFormInt = None
 
     @property
     def headers(self) -> list[str]:

@@ -15,6 +15,7 @@ from app.services.usecase_service import (
     list_compounds,
     list_producers_and_extracts,
 )
+from app.web.params import OptionalStrQuery
 
 router = APIRouter(prefix="/use-cases", tags=["views"])
 
@@ -22,10 +23,10 @@ router = APIRouter(prefix="/use-cases", tags=["views"])
 @router.get("", include_in_schema=False, response_class=HTMLResponse)
 async def use_cases_explorer(
     request: Request,
-    tab: str = Query(default="cases"),
-    q: str | None = Query(default=None),
-    msi: str | None = Query(default=None),
-    source_kind: str | None = Query(default=None),
+    tab: OptionalStrQuery = "cases",
+    q: OptionalStrQuery = None,
+    msi: OptionalStrQuery = None,
+    source_kind: OptionalStrQuery = None,
 ):
     """Render the NPs4NPs Use-Case & Dereplicated Natural Products Explorer."""
     active_tab = tab if tab in {"cases", "compounds", "producers"} else "cases"

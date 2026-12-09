@@ -10,7 +10,6 @@ from fastapi import (
     APIRouter,
     Form,
     HTTPException,
-    Query,
     Request,
     Response,
     WebSocket,
@@ -32,6 +31,7 @@ from app.services.sparql_loader import (
     validate_year,
 )
 from app.tasks.sampling import sample_mapping
+from app.web.params import BoolQuery, OptionalIntQuery, OptionalStrQuery
 
 router = APIRouter(prefix="/sampling", tags=["views"])
 
@@ -236,11 +236,11 @@ def _filter_query_string(
 @router.get("/default", include_in_schema=False, response_class=HTMLResponse)
 async def get_default_map_sample(
     request: Request,
-    ecosystem: str | None = Query(default=None),
-    year_min: int | None = Query(default=None),
-    year_max: int | None = Query(default=None),
-    orcid: str | None = Query(default=None),
-    has_downstream: bool = Query(default=False),
+    ecosystem: OptionalStrQuery = None,
+    year_min: OptionalIntQuery = None,
+    year_max: OptionalIntQuery = None,
+    orcid: OptionalStrQuery = None,
+    has_downstream: BoolQuery = False,
 ):
     """Render the SPARQL-restricted, de-bloated NPs4NPs sampling map."""
     store = NanopubStore(settings.db_path)
@@ -312,11 +312,11 @@ async def get_default_map_sample(
 
 @router.get("/default/document", include_in_schema=False, response_class=HTMLResponse)
 async def default_sampling_document(
-    ecosystem: str | None = Query(default=None),
-    year_min: int | None = Query(default=None),
-    year_max: int | None = Query(default=None),
-    orcid: str | None = Query(default=None),
-    has_downstream: bool = Query(default=False),
+    ecosystem: OptionalStrQuery = None,
+    year_min: OptionalIntQuery = None,
+    year_max: OptionalIntQuery = None,
+    orcid: OptionalStrQuery = None,
+    has_downstream: BoolQuery = False,
 ):
     """Render the filtered Leaflet/Folium HTML document for the map iframe."""
     store = NanopubStore(settings.db_path)
@@ -341,11 +341,11 @@ async def default_sampling_document(
 
 @router.get("/default/download", include_in_schema=False)
 async def default_sampling_download(
-    ecosystem: str | None = Query(default=None),
-    year_min: int | None = Query(default=None),
-    year_max: int | None = Query(default=None),
-    orcid: str | None = Query(default=None),
-    has_downstream: bool = Query(default=False),
+    ecosystem: OptionalStrQuery = None,
+    year_min: OptionalIntQuery = None,
+    year_max: OptionalIntQuery = None,
+    orcid: OptionalStrQuery = None,
+    has_downstream: BoolQuery = False,
 ):
     """Export the active SPARQL-restricted sample set as CSV with Trusty URIs."""
     store = NanopubStore(settings.db_path)
@@ -404,7 +404,11 @@ async def get_map_sample(request: Request):
 @router.post("/submit", include_in_schema=False, response_class=RedirectResponse)
 async def submit_map_sample(p: Annotated[SampleMapping, Form()]):
     """Dispatch Celery task to query live SPARQL endpoint and build map."""
-    task = sample_mapping.delay(p.query, p.headers)
+    try:
+        query = p.query
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    task = sample_mapping.delay(query, p.headers)
     return RedirectResponse(
         url=f"{router.prefix}/{task.id}/waiting",
         status_code=303,

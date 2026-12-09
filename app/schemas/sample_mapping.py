@@ -1,18 +1,19 @@
 from pydantic import BaseModel
 
 from app.services.sparql_loader import SparqlFilterParams, build_sparql_query
+from app.web.params import FormBool, OptionalFormInt, OptionalFormStr
 
 
 class SampleMapping(BaseModel):
     """Parses optional sampling filter parameters and builds the samples SPARQL query."""
 
-    year_min: int | None = None
-    year_max: int | None = None
-    ecosystem_uri: str | None = None
-    material_uri: str | None = None
-    orcid: str | None = None
-    include_drafts: bool = False
-    limit: int | None = None
+    year_min: OptionalFormInt = None
+    year_max: OptionalFormInt = None
+    ecosystem_uri: OptionalFormStr = None
+    material_uri: OptionalFormStr = None
+    orcid: OptionalFormStr = None
+    include_drafts: FormBool = False
+    limit: OptionalFormInt = None
 
     @property
     def headers(self) -> list[str]:
