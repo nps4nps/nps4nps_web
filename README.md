@@ -1,38 +1,113 @@
 NPs4NPs Web
-=========
+===========
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23509989.svg)](https://doi.org/10.5281/zenodo.23509989)
 
-
 Contents
------------------
+--------
 - [Overview](#overview)
-- [Quickstart Guide](#quickstart-guide)
+- [Local Development Setup](#local-development-setup)
+- [Syncing & Debugging Nanopublications](#syncing--debugging-nanopublications)
+- [Running the Web App Locally](#running-the-web-app-locally)
+- [Running Offline Unit Tests](#running-offline-unit-tests)
+- [Docker & Production Deployment](#docker--production-deployment)
 - [Attribution](#attribution)
-- [For Developers](#for-developers)
 
 ## Overview
 
-This repository contains the source code for the Nanopublications for Natural Products (NPs4NPs) project's web application.
+This repository contains the source code for the **Nanopublications for Natural Products (NPs4NPs)** web application (`nps4nps_web`).
 
-The web app focuses on two services:
+The platform provides:
+- A **Nanopub-only SPARQL & SQLite data layer** (`sparql/*.rq` + `app/services/sync_service.py`) that populates all views strictly from valid, non-retracted, non-superseded NPs4NPs nanopublications.
+- A **SPARQL-restricted Sampling Map** (`/sampling/default`) with server-side filters (biome/ecosystem, year range, contributor ORCID, and downstream linkage) and direct links to Trusty Nanopub URIs.
+- A **Declared Sampling Campaigns** feed (`/intentionSample/default`).
+- A **Use-Case & Dereplicated Natural Products Explorer** (`/use-cases` and `/use-cases/entity?uri=...`) connecting sampling campaigns, samples, microbial isolates, extracts, and dereplicated compounds.
 
-- Provide an API to allow validating literals sent for verifications from nanodash instances
-- Provide querying and visualization options to users consuming the nanopublications generated in the NPs4NPs project.
+## Local Development Setup
 
-## Quickstart guide
+*Prerequisite: `uv` (`>=0.11`) and Python `>=3.12`.*
 
-### Installation Guide
+```bash
+git clone https://github.com/nps4nps/nps4nps_web.git
+cd nps4nps_web
+uv sync --locked --extra dev
+```
 
-*Nota bene: while this application should work on any OS, it has only been tested on Ubuntu Linux 20.04 and 22.04.*
+## Syncing & Debugging Nanopublications
 
-Assuming that Docker is installed:
+All SPARQL queries live as standalone `.rq` files in [`sparql/`](sparql/) (`sampling_intentions.rq`, `samples.rq`, `microorganisms.rq`, `extracts.rq`, `dereplications.rq`).
 
-`docker run -p 8000:8000 ghcr.io/nps4nps/nps4nps_web:latest`
+Populate the local SQLite cache (`.local_data/nanopubs.sqlite3` outside Docker, or `/data/nanopubs.sqlite3` inside Docker) strictly from the Nanopublication SPARQL endpoint:
 
-You can now use the app running on http://127.0.0.1:8000/.
+```bash
+# Sync all 5 templates from https://query.nanopub.univie.ac.at/repo/full
+uv run sync-nanopubs --verbose
 
-This instance does not set a secret key and must not be used for production builds.
+# Inspect rendered SPARQL queries without hitting the network
+uv run sync-nanopubs --print-query --limit 10
+
+# Dry-run live SPARQL queries without writing to SQLite
+uv run sync-nanopubs --dry-run --verbose
+
+# Query a specific template or alternative endpoint with safe CLI filters
+uv run debug-sparql samples --orcid 0000-0003-3384-5328 --year-min 2022 --limit 5
+uv run debug-sparql dereplications --endpoint https://query.knowledgepixels.com/repo/full --print-query
+```
+
+## Running the Web App Locally
+
+After running `uv run sync-nanopubs`, start the FastAPI server locally without needing Redis or Docker:
+
+```bash
+uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Open:
+- Home: `http://127.0.0.1:8000/`
+- Sampling map: `http://127.0.0.1:8000/sampling/default`
+- Sampling campaigns: `http://127.0.0.1:8000/intentionSample/default`
+- Use-case & dereplicated NPs explorer: `http://127.0.0.1:8000/use-cases`
+
+## Running Offline Unit Tests
+
+Unit tests run 100% offline (live HTTP/SPARQL requests are blocked automatically unless `--network` is explicitly passed) using deterministic fixtures in `tests/fixtures/sparql/`:
+
+```bash
+uv run pytest -v
+uv run ruff check .
+uv run ruff format --check .
+```
+
+## Docker & Production Deployment
+
+### Quickstart with Docker
+
+```bash
+docker run -p 8000:8000 ghcr.io/nps4nps/nps4nps_web:latest
+```
+
+*This default image does not set a production `SECRET` key and must not be used directly in production.*
+
+### Development Docker Compose (FastAPI + Celery Worker + Beat + Redis)
+
+```bash
+docker compose -f dev-compose.yml build
+docker compose -f dev-compose.yml up --watch
+```
+
+The Celery worker initializes and refreshes the SQLite Nanopub store (`app/tasks/sampling.py`) every 30 minutes (`settings.time_update_defaults`).
+
+### Production (`lisc.univie.ac.at`)
+
+- Download the content of [`production/lisc`](production/lisc).
+- Configure reverse-proxy routing in `/etc/nginx/` on the VM.
+- Set `SECRET` (and optionally `GEONAMES_USERNAME`) in `.env` (see [`template.env`](template.env)).
+- Pull and start:
+
+```bash
+docker compose -f compose.yml pull
+docker compose -f compose.yml up -d
+```
 
 ## Attribution
 
@@ -47,86 +122,3 @@ TBA
 ### Acknowledgements
 
 TBA
-
-## For Developers
-
-### Application logic
-
-*Nota bene: while this application should work on any OS, it has only been tested on Ubuntu Linux 20.04 and 22.04.*
-
-The application follows 12-factor-app principles. 
-
-All data is being queried from the nanopublications server network. Therefore, the app itself is stateless.
-
-All parameters are provided as environment variables. 
-
-### Development build
-
-This build simplifies development by hot reloading (recursively watching directories for changes).
-Variables are read from an .env file (see [.env.example](.env.example)).
-
-#### Installation
-
-*Nota bene: assumes that `uv` is installed.*
-
-1. Download and install dependencies
-```commandline
-git@github.com:nps4nps/nps4nps_web.git
-uv sync --extra dev
-uv run prek install -f
-```
-
-2. Run tests
-```commandline
-uv run pytest
-```
-Tests will also run via `prek` and GitHub Actions on PRs into main
-
-3. Run docker compose
-```commandline
-docker compose -f dev-compose.yml build
-docker compose -f dev-compose.yml up --watch
-```
-
-You can now use the database running on http://127.0.0.1:8000/.
-
-Sometimes, the hot reloading doesn't work perfectly (e.g. dependency updates).
-In these cases, terminate with `ctrl+c` and rebuild.
-
-#### Registering tasks and routes
-
-The application uses `celery` and `redis` to process long-running tasks (e.g. SPARQL queries and other network calls)
-To add such tasks, follow these steps:
-
-- Create a Python file in `app.tasks` and register tasks
-- Register the file containing tasks for autodiscovery in the property `celery_tasks_import()` found in `app.core.config`
-
-
-#### Deployment Checklist
-
-*Nota bene: releases must be prepared locally to update the `uv.lock` file; else, builds fail.*
-
-The main software artifact produced by this repo are Docker containers deposited in the GitHub Container Repository.
-These containers are created automatically via GitHub Actions on every new Release.
-
-
-### Production build
-
-*Nota bene: production build should be exclusively deployed from Docker images (e.g. from [GHCR](ghcr.io/nps4nps/nps4nps_web:latest))*
-
-The app requires certain parameters to be run in production mode.
-These parameters should be provided as environment variables as specified by the respective platform provider.
-An example can be found in [.env.example](.env.example).
-
-If parameters are not provided, the application will automatically start in development mode.
-
-
-#### lisc.univie.ac.at
-
-- Download the content of the [lisc](production/lisc) directory in an appropriate location (e.g. with `curl --output <filename> <URL>`)
-- Set up routing in the `/etc/nginx/` directory on the VM
-- Specify the desired container version in [compose.yml](production/lisc/compose.yml) (default: latest)
-- Add parameters in an `.env` file (see [.env.example](.env.example)
-- Run `docker compose pull`
-- Run `docker compose -f compose.yml up`
-- Check the status/visibility on web

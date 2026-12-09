@@ -1,0 +1,66 @@
+{
+  "head": {
+    "vars": [
+      "np", "microorganism", "supersedes", "label", "strain_id", "created",
+      "creator", "creator_name", "attributed_to", "template", "taxon",
+      "taxon_label", "collection", "source_ref", "sequence_uri",
+      "cultivation_temp", "cultivation_medium", "comment"
+    ]
+  },
+  "results": {
+    "bindings": [
+      {
+        "np": {"type": "uri", "value": "https://w3id.org/np/RApQ7gUmhmqamUD4H-xDKXboccAooJ_4uZr1UPJBLupCk"},
+        "microorganism": {"type": "uri", "value": "https://w3id.org/np/RApQ7gUmhmqamUD4H-xDKXboccAooJ_4uZr1UPJBLupCk/microorganism"},
+        "label": {"type": "literal", "value": "Describing a microorganism with strain ID UV203 of taxon Actinokineospora (genus)"},
+        "strain_id": {"type": "literal", "value": "UV203"},
+        "created": {"type": "literal", "value": "2026-12-08T06:56:53.985Z"},
+        "creator": {"type": "uri", "value": "https://orcid.org/0000-0003-3384-5328"},
+        "creator_name": {"type": "literal", "value": "Stanislava Kralova"},
+        "attributed_to": {"type": "uri", "value": "https://orcid.org/0000-0003-3384-5328"},
+        "template": {"type": "uri", "value": "https://w3id.org/np/RAMfC3ovzK_eYhA_mZSIbl5r84hdFZqByElOu1AfIYvx4/template"},
+        "taxon": {"type": "uri", "value": "https://www.checklistbank.org/dataset/2169/taxon/39845"},
+        "taxon_label": {"type": "literal", "value": "Actinokineospora (genus)"},
+        "collection": {"type": "uri", "value": "https://camb.carp.sci.muni.cz/"},
+        "source_ref": {"type": "uri", "value": "https://w3id.org/np/RAF6ZmDM9XiruA835ncvbR_RiYgl6nJYmH5webooWDTHI"},
+        "sequence_uri": {"type": "uri", "value": "https://www.ncbi.nlm.nih.gov/bioproject/1331526"},
+        "cultivation_temp": {"type": "literal", "value": "+20 [°C]"},
+        "cultivation_medium": {"type": "uri", "value": "https://www.dsmz.de/microorganisms/medium/pdf/DSMZ_Medium987.pdf"},
+        "comment": {"type": "literal", "value": "Slow grower. Triparental conjugation using E.coli possible."}
+      },
+      {
+        "np": {"type": "uri", "value": "https://w3id.org/np/RApQ7gUmhmqamUD4H-xDKXboccAooJ_4uZr1UPJBLupCk"},
+        "microorganism": {"type": "uri", "value": "https://w3id.org/np/RApQ7gUmhmqamUD4H-xDKXboccAooJ_4uZr1UPJBLupCk/microorganism"},
+        "label": {"type": "literal", "value": "Describing a microorganism with strain ID UV203 of taxon Actinokineospora (genus)"},
+        "strain_id": {"type": "literal", "value": "UV203"},
+        "created": {"type": "literal", "value": "2026-12-08T06:56:53.985Z"},
+        "creator": {"type": "uri", "value": "https://orcid.org/0000-0003-3384-5328"},
+        "creator_name": {"type": "literal", "value": "Stanislava Kralova"},
+        "attributed_to": {"type": "uri", "value": "https://orcid.org/0000-0003-3384-5328"},
+        "template": {"type": "uri", "value": "https://w3id.org/np/RAMfC3ovzK_eYhA_mZSIbl5r84hdFZqByElOu1AfIYvx4/template"},
+        "taxon": {"type": "uri", "value": "https://www.checklistbank.org/dataset/2169/taxon/39845"},
+        "taxon_label": {"type": "literal", "value": "Actinokineospora (genus)"},
+        "collection": {"type": "uri", "value": "https://camb.carp.sci.muni.cz/"},
+        "source_ref": {"type": "uri", "value": "https://w3id.org/np/RAF6ZmDM9XiruA835ncvbR_RiYgl6nJYmH5webooWDTHI"},
+        "sequence_uri": {"type": "uri", "value": "https://www.ncbi.nlm.nih.gov/nuccore/PX090945"},
+        "cultivation_temp": {"type": "literal", "value": "+20 [°C]"},
+        "cultivation_medium": {"type": "uri", "value": "https://www.dsmz.de/microorganisms/medium/pdf/DSMZ_Medium987.pdf"},
+        "comment": {"type": "literal", "value": "Slow grower. Triparental conjugation using E.coli possible."}
+      },
+      {
+        "np": {"type": "uri", "value": "https://w3id.org/np/RAhopzn3DGdtht4TrDCwryip0hrjrungZMy_8EkAlinnU"},
+        "microorganism": {"type": "uri", "value": "https://w3id.org/np/RAhopzn3DGdtht4TrDCwryip0hrjrungZMy_8EkAlinnU/microorganism"},
+        "label": {"type": "literal", "value": "Describing a microorganism with strain ID F5 of taxon Anthostomella pinea Crous, 2010 (species)"},
+        "strain_id": {"type": "literal", "value": "F5"},
+        "created": {"type": "literal", "value": "2026-12-08T14:01:19.069Z"},
+        "creator": {"type": "uri", "value": "https://orcid.org/0000-0003-4819-2251"},
+        "creator_name": {"type": "literal", "value": "Riccardo Iacovelli"},
+        "attributed_to": {"type": "uri", "value": "https://orcid.org/0000-0003-4819-2251"},
+        "template": {"type": "uri", "value": "https://w3id.org/np/RAMfC3ovzK_eYhA_mZSIbl5r84hdFZqByElOu1AfIYvx4/template"},
+        "taxon": {"type": "uri", "value": "https://www.checklistbank.org/dataset/9880/taxon/5VGZJ"},
+        "taxon_label": {"type": "literal", "value": "Anthostomella pinea Crous, 2010 (species)"},
+        "source_ref": {"type": "uri", "value": "https://w3id.org/np/RAznrVi1eo0eoLCZbBz1wLgJUeH2MS0pBXXas76Ib_K7s/sample"}
+      }
+    ]
+  }
+}
