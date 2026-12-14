@@ -29,13 +29,35 @@
                 Request a new map based on the latest available sampling
                 activity data. The map may take a moment to generate.
             </p>
-
             <form method="post"
-                  id="addition"
+                  id="get_sample_map"
                   action="{{ url_for('submit_map_sample') }}">
 
+                <h3 class="mb-2">Optional filters</h3>
+                <p class="text-muted">
+                    You can narrow down the sampling locations using the filters below.
+                    Leave them empty to include all available data.
+                </p>
+
+                <div class="row g-3 my-3">
+
+                    <div class="col-md-6">
+                        <label for="material_id" class="form-label">Sample/Material ID</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="material_id"
+                            name="material_id"
+                            placeholder="e.g. SAMPLE-001"
+                        >
+                    </div>
+
+                    <!-- Add further filters as additional col-md-6 elements -->
+
+                </div>
+
                 <button type="submit"
-                        id="long-addition"
+                        id="get_sample_map_post"
                         class="btn btn-primary btn-lg">
                     <i class="bi bi-map me-2"></i>
                     Generate sampling map

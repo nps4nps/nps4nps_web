@@ -9,6 +9,13 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Link to sample template
+- Filtering capabilities sample map
+
+## [0.0.7] 08.12.2026
+
+### Added
+
 - Added extract template
 
 

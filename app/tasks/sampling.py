@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 from app.core.celery_app import celery
 from app.core.config import settings
-from app.schemas.sample_mapping import DefaultSampleMapping
+from app.schemas.sample_mapping import DefaultSampleMapping, SampleMapping
 from app.services.formatting_services import format_query_results
 from app.services.plotting_service import create_sampling_map
 from app.services.query_service import nanopub_query
@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
     max_retries=settings.max_retries,
     name="app.tasks.sampling.sample_mapping",
 )
-def sample_mapping(self, query: str, headers: list) -> dict:
+def sample_mapping(self, query: str, headers: tuple, params: dict) -> dict:
     """Generate the sample map, populated from nanopub data
 
     Returns:
@@ -31,11 +31,13 @@ def sample_mapping(self, query: str, headers: list) -> dict:
     try:
         update("Querying the nanopublication network for samples")
         query_results = nanopub_query(query)
-        formatted_results, format_msg = format_query_results(query_results, headers)
+        formatted_results, format_msg = format_query_results(
+            query_results, list(headers)
+        )
         update(format_msg)
 
         update("Resolving URIs to labels, prepare mapping")
-        formatted_results, format_msg = prepare_mapping(formatted_results)
+        formatted_results, format_msg = prepare_mapping(formatted_results, params)
         update(format_msg)
 
         update("Rendering the map")

@@ -12,7 +12,18 @@ from app.services.formatting_services import (
 logger = logging.getLogger(__name__)
 
 
-def prepare_mapping(df: pd.DataFrame) -> tuple[pd.DataFrame, str]:
+def filter_df(df: pd.DataFrame, params: dict) -> pd.DataFrame:
+    """Filter based on input of params"""
+
+    if params["material_id"]:
+        df = df[df["material_id"].astype(str) == params["material_id"]]
+
+    return df
+
+
+def prepare_mapping(
+    df: pd.DataFrame, params: dict | None = None
+) -> tuple[pd.DataFrame, str]:
     """Format raw SPARQL result into data appropriate for mapping"""
 
     def _run_date(v: str) -> Any | None:
@@ -57,12 +68,16 @@ def prepare_mapping(df: pd.DataFrame) -> tuple[pd.DataFrame, str]:
             "material_description": row["material_label"],
             "purpose": row["purpose"],
             "purpose_label": _run_label(row["purpose_label"]),
+            "material_id": row["material_id"],
         }
         rows.append(new_row)
 
     formatted = pd.DataFrame(rows)
 
     formatted["ecosystem_label"] = formatted["ecosystem_label"].fillna("unknown biome")
+
+    if params:
+        formatted = filter_df(formatted, params)
 
     return (
         formatted,
