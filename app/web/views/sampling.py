@@ -83,15 +83,13 @@ async def default_sampling_download():
 @router.get("/", include_in_schema=False, response_class=HTMLResponse)
 async def get_map_sample(request: Request):
     """Route to allow for custom sampling map drawing"""
-    # TODO(MMZ 26.11. allow modification of query)
     return templates.TemplateResponse(request=request, name="sample-map-get.html")
 
 
 @router.post("/submit", include_in_schema=False, response_class=RedirectResponse)
 async def submit_map_sample(p: Annotated[SampleMapping, Form()]):
     """Redirect to waiting page"""
-    # TODO(MMZ 26.11. allow modification of query)
-    task = sample_mapping.delay(p.query, p.headers)
+    task = sample_mapping.delay(p.query, p.headers, p.model_dump())
     return RedirectResponse(
         url=f"{router.prefix}/{task.id}/waiting",
         status_code=303,
