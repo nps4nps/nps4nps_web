@@ -116,13 +116,29 @@ async def job_websocket(websocket: WebSocket, job_id: str):
         task = AsyncResult(job_id, app=celery)
 
         while True:
-            state = await asyncio.to_thread(
-                lambda: {"state": task.state, "info": task.info}
-            )
+            state = await asyncio.to_thread(lambda: task.state)
 
-            await websocket.send_json(state)
+            if state == "PROGRESS":
+                info = await asyncio.to_thread(lambda: task.info)
+                message = (
+                    info.get("message", "Processing...")
+                    if isinstance(info, dict)
+                    else "Processing..."
+                )
 
-            if state["state"] in ("SUCCESS", "FAILURE", "REVOKED"):
+            elif state == "FAILURE":
+                info = await asyncio.to_thread(lambda: task.info)
+                message = str(info)
+
+            elif state == "SUCCESS":
+                message = "Processing completed!"
+
+            else:
+                message = ""
+
+            await websocket.send_json({"state": state, "info": {"message": message}})
+
+            if state in ("SUCCESS", "FAILURE", "REVOKED"):
                 break
 
             await asyncio.sleep(1)

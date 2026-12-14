@@ -69,7 +69,11 @@
                     else if (data.state === "FAILURE") {
                         message.textContent = "Something went wrong.";
 
-                        errorMessage.textContent = "Your job could not be completed.";
+                        errorMessage.textContent =
+                            data.info?.message ||
+                            data.info?.error ||
+                            "Your job could not be completed.";
+
                         errorMessage.classList.remove("d-none");
 
                         ws.close();

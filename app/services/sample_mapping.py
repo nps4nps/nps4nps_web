@@ -55,10 +55,19 @@ def prepare_mapping(
             )
             continue
 
+        try:
+            date = _run_date(row["timepoint"])
+        except ValueError as e:
+            logger.warning(f"Timepoint formatting raised error: {e!s}")
+            logger.warning(
+                f"Nanopublication {row["np"]} has no usable timepoint and will be dropped."
+            )
+            continue
+
         new_row = {
             "np": row["np"],
             "label": row["label"],
-            "date": _run_date(row["timepoint"]),
+            "date": date,
             "timepoint": row["timepoint"],
             "lat": lat,
             "lng": lng,
