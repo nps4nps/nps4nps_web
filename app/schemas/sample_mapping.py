@@ -7,6 +7,7 @@ class SampleMapping(BaseModel):
     """Parses input parameters and generates SPARQL query"""
 
     material_id: str | None = Field(default=None)
+    contact_orcid: str | None = Field(default=None)
 
     headers: ClassVar[tuple[str, ...]] = (
         "np",
@@ -20,6 +21,7 @@ class SampleMapping(BaseModel):
         "purpose",
         "purpose_label",
         "material_id",
+        "contact_orcid",
     )
 
     @property
@@ -38,6 +40,7 @@ prefix nt: <https://w3id.org/np/o/ntemplate/>
 prefix bio: <https://w3id.org/spaces/biodiversity/r/ontology/>
 prefix biolink: <https://w3id.org/biolink/vocab/>
 prefix kpxl: <https://w3id.org/kpxl/biodiv/terms/>
+prefix schema: <https://schema.org/>
 
 SELECT DISTINCT {self.select_clause}
 
@@ -61,6 +64,10 @@ WHERE {{
     
         OPTIONAL {{
             ?sample biolink:timepoint ?timepoint
+        }}
+        
+        OPTIONAL {{
+            ?sample schema:contactPoint ?contact_orcid
         }}
     
         OPTIONAL {{

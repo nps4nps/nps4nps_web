@@ -18,6 +18,9 @@ def filter_df(df: pd.DataFrame, params: dict) -> pd.DataFrame:
     if params["material_id"]:
         df = df[df["material_id"].astype(str) == params["material_id"]]
 
+    if params["contact_orcid"]:
+        df = df[df["contact_orcid"].str.contains(params["contact_orcid"])]
+
     return df
 
 
@@ -69,6 +72,7 @@ def prepare_mapping(
             "purpose": row["purpose"],
             "purpose_label": _run_label(row["purpose_label"]),
             "material_id": row["material_id"],
+            "contact_orcid": row["contact_orcid"],
         }
         rows.append(new_row)
 
