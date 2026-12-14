@@ -27,7 +27,7 @@ def test_parse_iso_coor_fail():
 
 def test_parse_date_success():
     date = parse_date("2026-05-02T12:00:00Z")
-    assert str(date) == "2026-05-02 12:00:00"
+    assert str(date) == "2026-05-02 12:00:00+00:00"
 
 
 def test_parse_date_none_fail():

@@ -98,6 +98,7 @@ Sampling date: {row['date']}
         alt_min = int(math.floor(df["altitude"].min() / 10) * 10)
         alt_max = int(math.ceil(df["altitude"].max() / 10) * 10)
 
+        df["date"] = pd.to_datetime(df["date"], utc=True)
         years = df["date"].dt.year.dropna()
         year_min = int(min(2000, years.min()) if not years.empty else 2000)
         year_max = int(max(2026, years.max()) if not years.empty else 2026)
@@ -298,6 +299,11 @@ window.addEventListener("load", function () {
 });
 </script>
 """
+
+    if len(data) == 0:
+        raise RuntimeError(
+            "Did not retrieve any nanopublications matching the filter settings."
+        )
 
     basemap = _basemap(data)
     colormap = _altitude(data)

@@ -56,13 +56,10 @@ def parse_date(value: str) -> Any:
     if pd.isna(value):
         raise ValueError("No date found")
 
-    for fmt in ("%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%dT%H:%M:%S"):
-        try:
-            return datetime.strptime(value, fmt)
-        except ValueError:
-            continue
-
-    raise ValueError(f"Incorrectly formatted date: {value}")
+    try:
+        return datetime.fromisoformat(value)
+    except ValueError as e:
+        raise ValueError(f"Incorrectly formatted date: {value}") from e
 
 
 def parse_label(value: str) -> str:

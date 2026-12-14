@@ -25,39 +25,30 @@ def sample_mapping(self, query: str, headers: tuple, params: dict) -> dict:
         A dict consisting of the map html and the csv used to populate it.
     """
 
-    def update(msg: str) -> None:
-        self.update_state(state="PROGRESS", meta={"message": msg})
+    def update(state: str, msg: str) -> None:
+        logger.info(msg)
+        self.update_state(state=state, meta={"message": msg})
 
     try:
-        update("Querying the nanopublication network for samples")
+        update(state="PROGRESS", msg="Querying the nanopublication network for samples")
         query_results = nanopub_query(query)
         formatted_results, format_msg = format_query_results(
             query_results, list(headers)
         )
-        update(format_msg)
+        update(state="PROGRESS", msg=format_msg)
 
-        update("Resolving URIs to labels, prepare mapping")
+        update(state="PROGRESS", msg="Resolving URIs to labels, prepare mapping")
         formatted_results, format_msg = prepare_mapping(formatted_results, params)
-        update(format_msg)
+        update(state="PROGRESS", msg=format_msg)
 
-        update("Rendering the map")
+        update(state="PROGRESS", msg="Rendering the map")
         return {
             "html": create_sampling_map(formatted_results),
             "csv": formatted_results.to_csv(index=False),
             "query": query,
         }
     except Exception as e:
-        logger.exception(
-            "Error while generating sampling map (attempt %s/%s)",
-            self.request.retries + 1,
-            self.max_retries,
-        )
-        if self.request.retries < self.max_retries:
-            raise self.retry(
-                exc=e,
-                countdown=2**self.request.retries,
-            ) from e
-        raise
+        raise RuntimeError(f"Processing failed: {e!s}") from e
 
 
 @celery.task(name="app.tasks.sampling.rfrsh_dflt_sample_map")
